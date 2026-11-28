@@ -4,9 +4,8 @@
 require (__DIR__ . '/includes/session.php');
 
 // Include DomPDF
-use Dompdf\Dompdf;
 
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 if (isset($_POST['PrintPDF']) and isset($_POST['ReportOrClose'])) {
 
@@ -200,12 +199,9 @@ if (isset($_POST['PrintPDF']) and isset($_POST['ReportOrClose'])) {
 		$HTML .= '<p>' . __('To start an inventory check first run the') . ' <a href="' . $RootPath . '/StockCheck.php">' . __('inventory check sheets') . '</a> - ' . __('and select the option to create new Inventory Check') . '</p>';
 		$HTML .= '</body></html>';
 
-		$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-		$DomPDF->loadHtml($HTML);
-		$DomPDF->setPaper($_SESSION['PageSize'], 'portrait');
-		$DomPDF->render();
-		$PDFContent = $DomPDF->output();
-		SendPDFToBrowser($PDFContent, $_SESSION['DatabaseName'] . '_StockComparison_' . date('Y-m-d') . '.pdf');
+		$PDFContent = CreateNewDomPDF($HTML, 'portrait');
+		$FileName = $_SESSION['DatabaseName'] . '_StockComparison_' . date('Y-m-d') . '.pdf';
+		SendPDFToBrowser($PDFContent, $FileName);
 	}
 
 	DB_data_seek($CheckedItems, 0);
@@ -284,12 +280,9 @@ if (isset($_POST['PrintPDF']) and isset($_POST['ReportOrClose'])) {
 	$HTML .= '</body></html>';
 
 	// Output PDF
-	$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-	$DomPDF->loadHtml($HTML);
-	$DomPDF->setPaper($_SESSION['PageSize'], 'landscape');
-	$DomPDF->render();
-	$PDFContent = $DomPDF->output();
-	SendPDFToBrowser($PDFContent, $_SESSION['DatabaseName'] . '_StockComparison_' . date('Y-m-d') . '.pdf');
+	$PDFContent = CreateNewDomPDF($HTML);
+	$FileName = $_SESSION['DatabaseName'] . '_StockComparison_' . date('Y-m-d') . '.pdf';
+	SendPDFToBrowser($PDFContent, $FileName);
 
 	if ($_POST['ReportOrClose'] == 'ReportAndClose') {
 		// need to print the report first before this but don't risk re-adjusting all the stock!!

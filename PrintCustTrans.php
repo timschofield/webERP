@@ -3,9 +3,7 @@
 require(__DIR__ . '/includes/session.php');
 require_once __DIR__ . '/vendor/autoload.php'; // DomPDF autoload
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 $ViewTopic = 'ARReports';
 $BookMark = 'PrintInvoicesCredits';
@@ -566,15 +564,10 @@ if ((isset($_GET['View']) and $_GET['View'] == 'Yes') OR isset($_POST['Print']))
 } elseif (isset($_GET['Email'])) {
 
 	$PdfFileName = $_SESSION['DatabaseName'] . '_' . $InvOrCredit . '_' . ($FromTransNo-1) .'_'. date('Y-m-d') . '.pdf';
-	$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-	$DomPDF->loadHtml('<html><head>' . $Styles . '</head><body>' . $HTML . '</body></html>');
-	// (Optional) set up the paper size and orientation
-	$DomPDF->setPaper($_SESSION['PageSize'], 'landscape');
-	// Render the HTML as PDF
-	$DomPDF->render();
+	$output = CreateNewDomPDF(
+		'<html><head>' . $Styles . '</head><body>' . $HTML . '</body></html>'
+	);
 	// Output the generated PDF to a temporary file
-	$output = $DomPDF->output();
-
 	file_put_contents($PdfFileName, $output);
 
 	if ($_GET['Email']!='') {
@@ -598,20 +591,13 @@ if ((isset($_GET['View']) and $_GET['View'] == 'Yes') OR isset($_POST['Print']))
 	include(__DIR__ . '/includes/footer.php');
 
 } else {
-
 	// Generate PDF with DomPDF
 	$PdfFileName = $_SESSION['DatabaseName'] . '_' . $InvOrCredit . '_' . ($FromTransNo-1) .'_'. date('Y-m-d') . '.pdf';
 	// Display PDF in browser
-	$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-	$DomPDF->loadHtml('<html><head>' . $Styles . '</head><body>' . $HTML . '</body></html>');
-
-	$DomPDF->setPaper($_SESSION['PageSize'], $Orientation);
-
-	// Render the HTML as PDF
-	$DomPDF->render();
-
-	// Output the generated PDF to Browser
-	$PDFContent = $DomPDF->output();
+	$PDFContent = CreateNewDomPDF(
+		'<html><head>' . $Styles . '</head><body>' . $HTML . '</body></html>',
+		$Orientation
+	);
 	SendPDFToBrowser($PDFContent, $PdfFileName);
 }
 

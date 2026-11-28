@@ -1,9 +1,8 @@
 <?php
 require (__DIR__ . '/includes/session.php');
 require_once 'vendor/autoload.php';
-use Dompdf\Dompdf;
 
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 if (isset($_POST['cutoffdate'])) {
 	$_POST['cutoffdate'] = ConvertSQLDate($_POST['cutoffdate']);
@@ -219,18 +218,12 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 	// Create PDF with DomPDF
 	$pdf_file = $_SESSION['DatabaseName'] . '_MRP_Planned_Work_Orders_' . date('Y-m-d') . '.pdf';
 	if (isset($_POST['PrintPDF'])) {
-		$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-		$DomPDF->loadHtml($HTML);
-
-		// (Optional) Setup the paper size and orientation
-		$DomPDF->setPaper($_SESSION['PageSize'], 'landscape');
-
 		// Render the HTML as PDF
-		$DomPDF->render();
+		$PDFContent = CreateNewDomPDF($HTML);
 
 		// Output the generated PDF to Browser
-		$PDFContent = $DomPDF->output();
-		SendPDFToBrowser($PDFContent, $_SESSION['DatabaseName'] . '_MRPPlannedWorkOrders_' . date('Y-m-d') . '.pdf');
+		$FileName = $_SESSION['DatabaseName'] . '_MRPPlannedWorkOrders_' . date('Y-m-d') . '.pdf';
+		SendPDFToBrowser($PDFContent, $FileName);
 	}
 	else {
 		$Title = __('MRP Planned Work Orders');

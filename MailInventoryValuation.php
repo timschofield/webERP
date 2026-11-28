@@ -4,9 +4,7 @@ $AllowAnyone = true;
 
 require(__DIR__ . '/includes/session.php');
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 $FromCriteria = '1'; /*Category From */
 $ToCriteria = 'zzzzzzzz'; /*Category To */
@@ -152,17 +150,10 @@ if ($ListCount == 0) {
 	exit(); // Javier: needs check
 
 } else {
-
 	/// @todo we could skip generating the pdf if $From == ''
-	$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-	$DomPDF->loadHtml($HTML);
-	// (Optional) set up the paper size and orientation
-	$DomPDF->setPaper($_SESSION['PageSize'], 'portrait');
 	// Render the HTML as PDF
-	$DomPDF->render();
+	$output = CreateNewDomPDF($HTML, 'portrait');
 	// Output the generated PDF to a temporary file
-	$output = $DomPDF->output();
-
 	$PDFFileName = sys_get_temp_dir() . '/' . $_SESSION['DatabaseName'] . '_InventoryValuation_' . date('Y-m-d') . '.pdf';
 	file_put_contents($PDFFileName, $output);
 

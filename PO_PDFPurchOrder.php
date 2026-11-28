@@ -3,9 +3,7 @@
 require(__DIR__ . '/includes/session.php');
 require 'vendor/autoload.php'; // DomPDF
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 include(__DIR__ . '/includes/SQL_CommonFunctions.php');
 include(__DIR__ . '/includes/DefinePOClass.php');
@@ -301,14 +299,7 @@ if (isset($MakePDFThenDisplayIt) or isset($MakePDFThenEmailIt)) {
 
 	if ($MakePDFThenDisplayIt) {
 		// Display PDF in browser
-		$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-		$DomPDF->loadHtml($HTML);
-
-		// (Optional) Setup the paper size and orientation
-		$DomPDF->setPaper($_SESSION['PageSize'], 'portrait');
-
-		// Render the HTML as PDF
-		$DomPDF->render();
+		$PDFContent = CreateNewDomPDF($HTML, 'portrait');
     	if ($ViewingOnly == 0 OR $EmailResult == 1) {
 	    	$StatusComment = date($_SESSION['DefaultDateFormat']) . ' - ' . __('Printed by') . ' <a href="mailto:' . $_SESSION['UserEmail'] . '">' . $_SESSION['UsersRealName'] . '</a><br />' . html_entity_decode($POHeader['stat_comment']);
 	    	$SQL = "UPDATE purchorders SET allowprint = 0,
@@ -320,20 +311,12 @@ if (isset($MakePDFThenDisplayIt) or isset($MakePDFThenEmailIt)) {
 	    }
 
 		// Output the generated PDF to Browser
-		$PDFContent = $DomPDF->output();
 		SendPDFToBrowser($PDFContent, $PdfFileName);
 	} else {
 		// Save PDF to file and send via email
-		$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-		$DomPDF->loadHtml($HTML);
-		// (Optional) set up the paper size and orientation
-		$DomPDF->setPaper($_SESSION['PageSize'], 'portrait');
-		// Render the HTML as PDF
-		$DomPDF->render();
+		$output = CreateNewDomPDF($HTML, 'portrait');
 		// Output the generated PDF to a temporary file
-		$output = $DomPDF->output();
-
-		$PdfFileName = sys_get_temp_dir() . '/' . $_SESSION['DatabaseName'] . '_InventoryValuation_' . date('Y-m-d') . '.pdf';
+		$PdfFileName = sys_get_temp_dir() . '/' . $_SESSION['DatabaseName'] . '_PurchaseOrder_' . date('Y-m-d') . '.pdf';
 		file_put_contents($PdfFileName, $output);
 
 		$From = $_SESSION['CompanyRecord']['email'];

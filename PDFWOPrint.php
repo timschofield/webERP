@@ -4,9 +4,7 @@
 
 require(__DIR__ . '/includes/session.php');
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 use BarcodePack\qrCode;
 
 include(__DIR__ . '/includes/SQL_CommonFunctions.php');
@@ -415,22 +413,12 @@ if (isset($MakePDFThenDisplayIt) or isset($MakePDFThenEmailIt)) {
 	if ($MakePDFThenDisplayIt) {
 		// Stream PDF to browser
 		$FileName = $_SESSION['DatabaseName'] . '_WorkOrder_' . $SelectedWO . '_' . date('Y-m-d') . '.pdf';
-		$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-		$DomPDF->loadHtml($HTML);
-
-		// (Optional) Setup the paper size and orientation
-		$DomPDF->setPaper($_SESSION['PageSize'], 'portrait');
-
-		// Render the HTML as PDF
-		$DomPDF->render();
-
-		// Output the generated PDF to Browser
-		$PDFContent = $DomPDF->output();
+		$PDFContent = CreateNewDomPDF($HTML, 'portrait');
 		SendPDFToBrowser($PDFContent, $FileName);
 		exit();
 	} else {
 		// Save PDF to file and send email
-		$pdfOutput = $DomPDF->output();
+		$pdfOutput = CreateNewDomPDF($HTML, 'portrait');
 		$PDFFileName = $_SESSION['reports_dir'] . '/' . $_SESSION['DatabaseName'] . '_WorkOrder_' . $SelectedWO . '_' . date('Y-m-d') . '.pdf';
 		file_put_contents($PDFFileName, $pdfOutput);
 

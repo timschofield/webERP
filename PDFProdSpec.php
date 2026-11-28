@@ -1,9 +1,7 @@
 <?php
 require (__DIR__ . '/includes/session.php');
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 include (__DIR__ . '/includes/SQL_CommonFunctions.php');
 
@@ -191,15 +189,10 @@ if ($SelectedProdSpec != '') {
 	$HTML .= '</html>';
 
 	// Output PDF using DomPDF
-	$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-
-	$DomPDF->loadHtml($HTML, 'UTF-8');
-	$DomPDF->setPaper('letter');
-	$DomPDF->render();
+	$PDFContent = CreateNewDomPDF($HTML, 'portrait', 'letter', 'UTF-8');
 
 	$FileName = $_SESSION['DatabaseName'] . '_ProductSpecification_' . date('Y-m-d') . '.pdf';
 
-	$PDFContent = $DomPDF->output();
 	SendPDFToBrowser($PDFContent, $FileName);
 } else {
 

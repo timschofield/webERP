@@ -3,9 +3,7 @@
 require(__DIR__ . '/includes/session.php');
 require_once __DIR__ . '/vendor/autoload.php'; // DomPDF autoload
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 // Get GRNNo
 $GRNNo = $_GET['GRNNo'] ?? '';
@@ -190,19 +188,14 @@ if ($NoOfGRNs > 0) {
 	';
 
 	// Generate PDF
-	$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-	$DomPDF->loadHtml($HTML);
-
-	// (Optional) Setup the paper size and orientation
-	$DomPDF->setPaper($_SESSION['PageSize'], 'portrait');
-
 	// Render the HTML as PDF
-	$DomPDF->render();
+	$PDFContent = CreateNewDomPDF($HTML, 'portrait');
 
 	// Output the generated PDF to Browser
 	$FileName = $_SESSION['DatabaseName'] . '_GRN_' . $GRNNo . '_' . date('Y-m-d') . '.pdf';
-	$PDFContent = $DomPDF->output();
-	SendPDFToBrowser($PDFContent, $_SESSION['DatabaseName'] . '_GRN_' . date('Y-m-d') . '.pdf');
+
+	$PDFFileName = $_SESSION['DatabaseName'] . '_GRN_' . date('Y-m-d') . '.pdf';
+	SendPDFToBrowser($PDFContent, $PDFFileName);
 } else {
 	$Title = __('GRN Error');
 	include(__DIR__ . '/includes/header.php');

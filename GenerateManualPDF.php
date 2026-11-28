@@ -27,10 +27,9 @@ if (!$IsCommandLine) {
 
 // Include DomPDF
 require(__DIR__ . '/vendor/autoload.php');
-use Dompdf\Dompdf;
 
 // Set up DomPDF options
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 // Set language if not set
 if (!isset($Language)) {
@@ -230,14 +229,7 @@ $HTML .= '
 </html>';
 
 try {
-	$DomPDF = new Dompdf($DomPDFOptions);
-	$DomPDF->loadHtml($HTML);
-
-	// Set paper size
-	$DomPDF->setPaper('A4', 'portrait');
-
-	// Render the HTML as PDF
-	$DomPDF->render();
+	$PDFContent = CreateNewDomPDF($HTML, 'portrait', 'A4');
 
 	// Generate filename
 	$FileName = 'doc/webERP_Manual_' . str_replace('.', '_', $Language) . '.pdf';
@@ -245,11 +237,10 @@ try {
 	if ($IsCommandLine) {
 		// Save to file in CLI mode
 		$OutputPath = __DIR__ . '/' . $FileName;
-		file_put_contents($OutputPath, $DomPDF->output());
+		file_put_contents($OutputPath, $PDFContent);
 		echo "PDF generated successfully: " . $OutputPath . "\n";
 	} else {
 		// Stream to browser
-		$PDFContent = $DomPDF->output();
 		SendPDFToBrowser($PDFContent, $FileName);
 	}
 

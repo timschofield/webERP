@@ -16,9 +16,7 @@ All coordinates are measured from the lower left corner of the sheet to the top 
 */
 require(__DIR__ . '/includes/session.php');
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 if (isset($_POST['EffectiveDate'])){$_POST['EffectiveDate'] = ConvertSQLDate($_POST['EffectiveDate']);}
 
@@ -321,18 +319,9 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 		</html>';
 
 	if (isset($_POST['PrintPDF'])) {
-		$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-		$DomPDF->loadHtml($HTML);
-
-		// (Optional) Setup the paper size and orientation
-		$DomPDF->setPaper($_SESSION['PageSize'], 'landscape');
-
-		// Render the HTML as PDF
-		$DomPDF->render();
-
-		// Output the generated PDF to Browser
-		$PDFContent = $DomPDF->output();
-		SendPDFToBrowser($PDFContent, $_SESSION['DatabaseName'] . '_PriceList_' . date('Y-m-d') . '.pdf');
+		$PDFContent = CreateNewDomPDF($HTML);
+		$PDFFileName = $_SESSION['DatabaseName'] . '_PriceList_' . date('Y-m-d') . '.pdf';
+		SendPDFToBrowser($PDFContent, $PDFFileName);
 	} else {
 		$Title = __('Prices By Inventory Category');
 		include(__DIR__ . '/includes/header.php');

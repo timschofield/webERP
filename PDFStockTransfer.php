@@ -3,9 +3,7 @@
 
 require (__DIR__ . '/includes/session.php');
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 if (isset($_GET['TransferNo'])) {
 	$_POST['TransferNo'] = $_GET['TransferNo'];
@@ -116,17 +114,11 @@ if (isset($_POST['Process'])) {
 
 	// Setup DomPDF
 	$FileName = $_SESSION['DatabaseName'] . '_StockTransfer_' . date('Y-m-d H-m-s') . '.pdf';
-	$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-	$DomPDF->loadHtml($HTML);
-
-	// (Optional) Setup the paper size and orientation
-	$DomPDF->setPaper($_SESSION['PageSize'], 'landscape');
 
 	// Render the HTML as PDF
-	$DomPDF->render();
+	$PDFContent = CreateNewDomPDF($HTML);
 
 	// Output the generated PDF to Browser
-	$PDFContent = $DomPDF->output();
 	SendPDFToBrowser($PDFContent, $FileName);
 
 } else {

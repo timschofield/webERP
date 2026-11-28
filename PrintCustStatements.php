@@ -2,9 +2,7 @@
 require (__DIR__ . '/includes/session.php');
 include (__DIR__ . '/includes/SQL_CommonFunctions.php');
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 use Dompdf\Options;
 
 $ViewTopic = 'ARReports';
@@ -351,7 +349,6 @@ if (isset($_POST['PrintPDF']) and isset($_POST['FromCust']) and $_POST['FromCust
 			}
 
 			// Email Option: Send the PDF to recipients (handled after PDF generation)
-
 		}
 	}
 	$HTML .= '</body>
@@ -360,17 +357,10 @@ if (isset($_POST['PrintPDF']) and isset($_POST['FromCust']) and $_POST['FromCust
 	// Generate PDF with DomPDF
 	$PdfFileName = $_SESSION['DatabaseName'] . '_CustomerStatements_' . date('Y-m-d') . '.pdf';
 	// Display PDF in browser
-	$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-	$DomPDF->loadHtml($HTML);
-
-	// (Optional) Setup the paper size and orientation
-	$DomPDF->setPaper($_SESSION['PageSize'], 'portrait');
-
 	// Render the HTML as PDF
-	$DomPDF->render();
+	$PDFContent = CreateNewDomPDF($HTML, 'portrait');
 
 	// Output the generated PDF to Browser
-	$PDFContent = $DomPDF->output();
 	SendPDFToBrowser($PDFContent, $PdfFileName);
 
 } else { // The option to print PDF was not hit

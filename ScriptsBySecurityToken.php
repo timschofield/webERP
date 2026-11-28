@@ -2,9 +2,7 @@
 
 require(__DIR__ . '/includes/session.php');
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 if (isset($_POST['PrintPDF']) or isset($_POST['Spreadsheet']) or isset($_POST['View'])) {
 
@@ -110,18 +108,13 @@ if (isset($_POST['PrintPDF']) or isset($_POST['Spreadsheet']) or isset($_POST['V
 			ob_end_clean();
 		}
 
-		$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-		$DomPDF->loadHtml($HTML);
-
-		// Setup the paper size and orientation
-		$DomPDF->setPaper($_SESSION['PageSize'], 'portrait');
 
 		// Render the HTML as PDF
-		$DomPDF->render();
+		$PDFContent = CreateNewDomPDF($HTML, 'portrait');
 
 		// Output the generated PDF to Browser
-		$PDFContent = $DomPDF->output();
-		SendPDFToBrowser($PDFContent, $_SESSION['DatabaseName'] . '_ScriptsBySecurityToken_' . date('Y-m-d') . '.pdf');
+		$FileName = $_SESSION['DatabaseName'] . '_ScriptsBySecurityToken_' . date('Y-m-d') . '.pdf';
+		SendPDFToBrowser($PDFContent, $FileName);
 		exit();
 	} elseif (isset($_POST['Spreadsheet'])) {
 		// Clear output buffer to prevent file corruption

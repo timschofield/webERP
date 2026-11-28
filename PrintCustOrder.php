@@ -1,9 +1,7 @@
 <?php
 require (__DIR__ . '/includes/session.php');
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 include(__DIR__ . '/includes/SQL_CommonFunctions.php');
 
@@ -217,14 +215,8 @@ if (DB_num_rows($Result) > 0) {
 </html>';
 
 	// ---- End HTML for DomPDF ----
-
-	$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-	$DomPDF->loadHtml($HTML);
-	// (Optional) Setup the paper size and orientation
-	$DomPDF->setPaper($_SESSION['PageSize'], 'landscape');
-
 	// Render the HTML as PDF
-	$DomPDF->render();
+	$PDFContent = CreateNewDomPDF($HTML);
 
 	// Mark as printed
 	$SQL = "UPDATE salesorders
@@ -234,8 +226,8 @@ if (DB_num_rows($Result) > 0) {
 	$Result = DB_query($SQL);
 
 	// Output the generated PDF to Browser
-	$PDFContent = $DomPDF->output();
-	SendPDFToBrowser($PDFContent, $_SESSION['DatabaseName'] . '_Customer_Order_' . $_GET['TransNo'] . date('Y-m-d') . '.pdf');
+	$FileName = $_SESSION['DatabaseName'] . '_Customer_Order_' . $_GET['TransNo'] . date('Y-m-d') . '.pdf';
+	SendPDFToBrowser($PDFContent, $FileName);
 
 } else {
 	$Title = __('Print Packing Slip Error');

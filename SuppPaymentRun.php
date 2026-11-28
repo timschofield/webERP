@@ -5,9 +5,8 @@ include(__DIR__ . '/includes/SQL_CommonFunctions.php');
 include(__DIR__ . '/includes/GetPaymentMethods.php');
 
 // Add DomPDF namespace and autoload
-use Dompdf\Dompdf;
 
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 class Allocation {
 	var $TransID;
@@ -182,16 +181,13 @@ if ((isset($_POST['PrintPDF']) or isset($_POST['PrintPDFAndProcess'])) and isset
 
 	// Create DomPDF instance and render
 	// Generate PDF using Dompdf
-	$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-	$DomPDF->loadHtml($HTML);
-	$DomPDF->setPaper($_SESSION['PageSize'], 'portrait');
-	$DomPDF->render();
+	$PDFContent = CreateNewDomPDF($HTML, 'portrait');
 
 	$FileName = $_SESSION['DatabaseName'] . '_Payment_Run_' . date('Y-m-d_His') . '.pdf';
 
 	// Output PDF inline in browser
-	$PDFContent = $DomPDF->output();
-	SendPDFToBrowser($PDFContent, $_SESSION['DatabaseName'] . '_Payment_Run_' . date('Y-m-d') . '.pdf');
+	$PDFFileName = $_SESSION['DatabaseName'] . '_Payment_Run_' . date('Y-m-d') . '.pdf';
+	SendPDFToBrowser($PDFContent, $PDFFileName);
 
 } else {
 	$Title = __('Payment Run');

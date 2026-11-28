@@ -3,9 +3,7 @@
 require(__DIR__ . '/includes/session.php');
 require_once(__DIR__ . '/includes/HRGeneralFunctions.php');
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 if (isset($_POST['PrintPDF']) or isset($_POST['Spreadsheet']) or isset($_POST['View'])) {
 
@@ -159,12 +157,11 @@ if (isset($_POST['PrintPDF']) or isset($_POST['Spreadsheet']) or isset($_POST['V
 		</html>';
 
 	if (isset($_POST['PrintPDF'])) {
-		$DomPDF = new Dompdf($DomPDFOptions);
-		$DomPDF->loadHtml($HTML);
-		$DomPDF->setPaper($_SESSION['PageSize'], 'landscape');
-		$DomPDF->render();
-		$PDFContent = $DomPDF->output();
-		SendPDFToBrowser($PDFContent, $_SESSION['DatabaseName'] . '_HREmployeesByDepartment_' . date('Y-m-d') . '.pdf');
+
+		$PDFContent = CreateNewDomPDF($HTML);
+
+		$FileName = $_SESSION['DatabaseName'] . '_HREmployeesByDepartment_' . date('Y-m-d') . '.pdf';
+		SendPDFToBrowser($PDFContent, $FileName);
 	} elseif (isset($_POST['Spreadsheet'])) {
 		header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 		$File = 'HREmployeesByDepartment-' . date('Y-m-d') . '.ods';
