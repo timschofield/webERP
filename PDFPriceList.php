@@ -250,6 +250,7 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 					<td>' . ConvertSQLDate($PriceList['startdate']) . '</td>
 					<td>' . $DisplayEndDate . '</td>';
 
+		$FullDescriptionRow = '';
 		if ($_POST['CustomerSpecials']=='Customer Special Prices Only') {
 			/*Need to show to which branch the price relates */
 			if ($PriceList['branchcode']!='') {
@@ -259,29 +260,27 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 			}
 
 		} elseif ($_POST['CustomerSpecials']=='Full Description') {
-			$YPos -= $FontSize;
-
-			// Prints item image:
 			$SupportedImgExt = array('png','jpg','jpeg');
-            $Glob = (glob($_SESSION['part_pics_dir'] . '/' . $PriceList['stockid'] . '.{' . implode(",", $SupportedImgExt) . '}', GLOB_BRACE));
-			$ImageFile = reset($Glob);
-			$YPosImage = $YPos;// Initializes the image bottom $YPos.
-			if (file_exists($ImageFile) ) {
-				if ($YPos-36 < $Bottom_Margin) {// If the image bottom reaches the bottom margin, do PageHeader().
-					PageHeader();
-				}
-				$pdf->Image($ImageFile,$Left_Margin+3, $Page_Height-$YPos, 36, 36);
-				$YPosImage = $YPos-36;// Stores the $YPos of the image bottom (see bottom).
+			$ImageFiles = glob(
+				$_SESSION['part_pics_dir'] . '/' . $PriceList['stockid'] . '.{' .
+				implode(',', $SupportedImgExt) . '}',
+				GLOB_BRACE
+			);
+			$ImageHTML = '';
+			if ($ImageFiles !== false && count($ImageFiles) > 0) {
+				$ImageHTML = '<img src="' . htmlspecialchars($ImageFiles[0], ENT_QUOTES, 'UTF-8') .
+					'" style="width:36px;height:36px;vertical-align:top;margin-right:8px;" />';
 			}
-			// Prints stockmaster.longdescription:
-			$XPos = $Left_Margin+80;// Takes out this calculation from the loop.
-			$Width = $Page_Width-$Left_Margin-$Right_Margin-$XPos;// Takes out this calculation from the loop.
-			$FontSize2 = $FontSize*0.80;// Font size and line height of Full Description section.
-			PrintDetail($pdf,$PriceList['longdescription'],$Bottom_Margin,$XPos,$YPos,$Width,$FontSize2,'PageHeader',null, 'j', 0, $Fill);
-
-			// Assigns to $YPos the lowest $YPos value between the image and the description:
-			$YPos = min($YPosImage, $YPos);
-			$YPos -= $FontSize;// Jumps additional line after the image and the description.
+			$FullDescriptionColumnCount = $_POST['ShowGPPercentages'] == 'Yes' ? 6 : 5;
+			$FullDescriptionRow = '<tr><td colspan="' . $FullDescriptionColumnCount . '">' .
+				$ImageHTML . nl2br(
+					htmlspecialchars(
+						(string)$PriceList['longdescription'],
+						ENT_QUOTES,
+						'UTF-8'
+					)
+				) .
+				'</td></tr>';
 		}
 		// Shows gross profit percentage:
 		if ($_POST['ShowGPPercentages']=='Yes') {
@@ -294,6 +293,7 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 
 		// Displays unit price:
 		$HTML .= '<td class="number">' . locale_number_format($PriceList['price'],$PriceList['decimalplaces']) . '</td></tr>';
+		$HTML .= $FullDescriptionRow;
 
 	} /*end inventory valn while loop */
 
