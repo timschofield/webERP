@@ -123,7 +123,10 @@ if (!isset($SelectedUser)) {// If is NOT set a user for GL accounts.
 				}
 			}
 		}
-	} elseif (isset($_GET['delete']) or isset($_POST['delete'])) {
+	} elseif ((isset($_GET['delete']) or isset($_POST['delete'])
+			or isset($_GET['ToggleUpdate']) or isset($_POST['ToggleUpdate'])) and !isset($SelectedGLAccount)) {
+		prnMsg(__('You have not selected a GL account'), 'error');
+	} elseif ((isset($_GET['delete']) or isset($_POST['delete'])) and isset($SelectedGLAccount)) {
 		$SQL = "DELETE FROM glaccountusers
 			WHERE accountcode='" . $SelectedGLAccount . "'
 			AND userid='" . $SelectedUser . "'";
@@ -133,21 +136,27 @@ if (!isset($SelectedUser)) {// If is NOT set a user for GL accounts.
 			unset($_GET['delete']);
 			unset($_POST['delete']);
 		}
-	} elseif (isset($_GET['ToggleUpdate']) or isset($_POST['ToggleUpdate'])) {// Can update (write) GL accounts flag.
+	} elseif ((isset($_GET['ToggleUpdate']) or isset($_POST['ToggleUpdate']))
+			and isset($SelectedGLAccount)) {// Can update (write) GL accounts flag.
 		if (isset($_GET['ToggleUpdate']) and $_GET['ToggleUpdate']<>'') {//If GET not empty.
 			$ToggleUpdate = $_GET['ToggleUpdate'];
 		} elseif (isset($_POST['ToggleUpdate']) and $_POST['ToggleUpdate']<>'') {//If POST not empty.
 			$ToggleUpdate = $_POST['ToggleUpdate'];
 		}
-		$SQL = "UPDATE glaccountusers
-				SET canupd='" . $ToggleUpdate . "'
-				WHERE accountcode='" . $SelectedGLAccount . "'
-				AND userid='" . $SelectedUser . "'";
-		$ErrMsg = __('An access permission to update a GL account could not be modified');
-		if (DB_query($SQL, $ErrMsg)) {
-			prnMsg(__('An access permission to update a GL account was modified') . '. ' . __('User') . ': ' . $SelectedUser . '. ' . __('GL Account') . ': ' . $SelectedGLAccount . '.', 'success');
-			unset($_GET['ToggleUpdate']);
-			unset($_POST['ToggleUpdate']);
+		if (!isset($ToggleUpdate) or !in_array($ToggleUpdate, ['0', '1'], true)) {
+			prnMsg(__('Invalid update permission'), 'error');
+		} else {
+			$SQL = "UPDATE glaccountusers
+					SET canupd='" . $ToggleUpdate . "'
+					WHERE accountcode='" . $SelectedGLAccount . "'
+					AND userid='" . $SelectedUser . "'";
+			$ErrMsg = __('An access permission to update a GL account could not be modified');
+			if (DB_query($SQL, $ErrMsg)) {
+				prnMsg(__('An access permission to update a GL account was modified') . '. ' . __('User') . ': '
+					. $SelectedUser . '. ' . __('GL Account') . ': ' . $SelectedGLAccount . '.', 'success');
+				unset($_GET['ToggleUpdate']);
+				unset($_POST['ToggleUpdate']);
+			}
 		}
 	}
 // END: Needs $SelectedUser, $SelectedGLAccount.

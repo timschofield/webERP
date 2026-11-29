@@ -17,9 +17,9 @@ if (isset($_POST['SelectedLocation'])) {
 	$SelectedLocation = '';
 }
 
-if (isset($_POST['SelectedUser'])) {
+if (isset($_POST['SelectedUser']) and trim($_POST['SelectedUser']) !== '') {
 	$SelectedUser = mb_strtoupper($_POST['SelectedUser']);
-} elseif (isset($_GET['SelectedUser'])) {
+} elseif (isset($_GET['SelectedUser']) and trim($_GET['SelectedUser']) !== '') {
 	$SelectedUser = mb_strtoupper($_GET['SelectedUser']);
 }
 
@@ -29,7 +29,7 @@ if (isset($_POST['Cancel'])) {
 }
 
 if (isset($_POST['Process'])) {
-	if ($_POST['SelectedUser'] == '') {
+	if (!isset($_POST['SelectedUser']) or trim($_POST['SelectedUser']) === '') {
 		prnMsg(__('You have not selected any User'), 'error');
 		echo '<br />';
 		unset($SelectedUser);
@@ -41,7 +41,14 @@ if (isset($_POST['submit'])) {
 
 	$InputError = 0;
 
-	if ($_POST['SelectedLocation'] == '') {
+	if (!isset($SelectedUser) or !isset($_POST['SelectedUser']) or trim($_POST['SelectedUser']) === '') {
+		$InputError = 1;
+		prnMsg(__('You have not selected any User'), 'error');
+		echo '<br />';
+	}
+
+	if (!isset($SelectedLocation) or !isset($_POST['SelectedLocation'])
+		or trim($_POST['SelectedLocation']) === '') {
 		$InputError = 1;
 		prnMsg(__('You have not selected an inventory location to be authorised for this user'), 'error');
 		echo '<br />';
@@ -80,7 +87,15 @@ if (isset($_POST['submit'])) {
 			unset($_POST['SelectedLocation']);
 		}
 	}
-} elseif (isset($_GET['delete'])) {
+} elseif ((isset($_GET['delete']) or isset($_GET['ToggleUpdate']))
+		and (!isset($SelectedUser) or trim($SelectedUser) === '')) {
+	prnMsg(__('You have not selected any User'), 'error');
+	unset($_GET['delete'], $_GET['ToggleUpdate']);
+} elseif ((isset($_GET['delete']) or isset($_GET['ToggleUpdate']))
+		and (!isset($SelectedLocation) or trim($SelectedLocation) === '')) {
+	prnMsg(__('You have not selected any location'), 'error');
+	unset($_GET['delete'], $_GET['ToggleUpdate']);
+} elseif (isset($_GET['delete']) and isset($SelectedUser) and isset($SelectedLocation)) {
 	$SQL = "DELETE FROM locationusers
 		WHERE loccode='" . $SelectedLocation . "'
 		AND userid='" . $SelectedUser . "'";
@@ -89,7 +104,7 @@ if (isset($_POST['submit'])) {
 	$Result = DB_query($SQL, $ErrMsg);
 	prnMsg(__('User') . ' ' . $SelectedUser . ' ' . __('has had their authority to use the') . ' ' . $SelectedLocation . ' ' . __('location removed'), 'success');
 	unset($_GET['delete']);
-} elseif (isset($_GET['ToggleUpdate'])) {
+} elseif (isset($_GET['ToggleUpdate']) and isset($SelectedUser) and isset($SelectedLocation)) {
 	$SQL = "UPDATE locationusers
 			SET canupd='" . $_GET['ToggleUpdate'] . "'
 			WHERE loccode='" . $SelectedLocation . "'
@@ -145,7 +160,7 @@ if (!isset($SelectedUser)) {
 }
 
 //end of ifs and buts!
-if (isset($_POST['process']) or isset($SelectedUser)) {
+if (isset($SelectedUser)) {
 	$SQLName = "SELECT realname
 			FROM www_users
 			WHERE userid='" . $SelectedUser . "'";
@@ -191,8 +206,8 @@ if (isset($_POST['process']) or isset($SelectedUser)) {
 		echo '<tr class="striped_row">
 				<td>', $MyRow['loccode'], '</td>
 				<td>', $MyRow['locationname'], '</td>
-				<td>', $MyRow['canview'], '</td>
-				<td>', $MyRow['canupd'], '</td>' .
+				<td>', $MyRow['canview'] == 1 ? __('Yes') : __('No'), '</td>
+				<td>', $MyRow['canupd'] == 1 ? __('Yes') : __('No'), '</td>' .
 				$ToggleText . '
 				<td><a href="', htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8'), '?SelectedLocation=', $MyRow['loccode'], '&amp;delete=yes&amp;SelectedUser=' . $SelectedUser . '" onclick="return confirm(\'' . __('Are you sure you wish to un-authorise this location?') . '\');">' . __('Un-authorise') . '</a></td>
 			</tr>';

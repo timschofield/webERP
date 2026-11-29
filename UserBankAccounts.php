@@ -22,9 +22,9 @@ if (isset($_POST['SelectedBankAccount'])) {
 	$SelectedBankAccount = '';
 }
 
-if (isset($_POST['SelectedUser'])) {
+if (isset($_POST['SelectedUser']) and trim($_POST['SelectedUser']) !== '') {
 	$SelectedUser = $_POST['SelectedUser'];
-} elseif (isset($_GET['SelectedUser'])) {
+} elseif (isset($_GET['SelectedUser']) and trim($_GET['SelectedUser']) !== '') {
 	$SelectedUser = $_GET['SelectedUser'];
 }
 
@@ -34,7 +34,7 @@ if (isset($_POST['Cancel'])) {
 }
 
 if (isset($_POST['Process'])) {
-	if ($_POST['SelectedUser'] == '') {
+	if (!isset($_POST['SelectedUser']) or trim($_POST['SelectedUser']) === '') {
 		prnMsg(__('You have not selected any User'), 'error');
 		echo '<br />';
 		unset($SelectedUser);
@@ -46,7 +46,14 @@ if (isset($_POST['submit'])) {
 
 	$InputError = 0;
 
-	if ($_POST['SelectedBankAccount'] == '') {
+	if (!isset($SelectedUser) or !isset($_POST['SelectedUser']) or trim($_POST['SelectedUser']) === '') {
+		$InputError = 1;
+		prnMsg(__('You have not selected any User'), 'error');
+		echo '<br />';
+	}
+
+	if (!isset($SelectedBankAccount) or !isset($_POST['SelectedBankAccount'])
+		or trim($_POST['SelectedBankAccount']) === '') {
 		$InputError = 1;
 		prnMsg(__('You have not selected a bank account to be authorised for this user'), 'error');
 		echo '<br />';
@@ -82,13 +89,19 @@ if (isset($_POST['submit'])) {
 		}
 	}
 } elseif (isset($_GET['delete'])) {
-	$SQL = "DELETE FROM bankaccountusers
-		WHERE accountcode='" . $SelectedBankAccount . "'
-		AND userid='" . $SelectedUser . "'";
+	if (!isset($SelectedUser) or trim($SelectedUser) === '') {
+		prnMsg(__('You have not selected any User'), 'error');
+	} elseif (!isset($SelectedBankAccount) or trim($SelectedBankAccount) === '') {
+		prnMsg(__('You have not selected any bank account'), 'error');
+	} else {
+		$SQL = "DELETE FROM bankaccountusers
+			WHERE accountcode='" . $SelectedBankAccount . "'
+			AND userid='" . $SelectedUser . "'";
 
-	$ErrMsg = __('The Bank account user record could not be deleted because');
-	$Result = DB_query($SQL, $ErrMsg);
-	prnMsg(__('User') . ' ' . $SelectedUser . ' ' . __('has had their authority to use the') . ' ' . $SelectedBankAccount . ' ' . __('bank account removed'), 'success');
+		$ErrMsg = __('The Bank account user record could not be deleted because');
+		$Result = DB_query($SQL, $ErrMsg);
+		prnMsg(__('User') . ' ' . $SelectedUser . ' ' . __('has had their authority to use the') . ' ' . $SelectedBankAccount . ' ' . __('bank account removed'), 'success');
+	}
 	unset($_GET['delete']);
 }
 
@@ -136,7 +149,7 @@ if (!isset($SelectedUser)) {
 }
 
 //end of ifs and buts!
-if (isset($_POST['process']) or isset($SelectedUser)) {
+if (isset($SelectedUser)) {
 	$SQLName = "SELECT realname
 			FROM www_users
 			WHERE userid='" . $SelectedUser . "'";

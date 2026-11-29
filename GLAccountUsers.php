@@ -21,7 +21,7 @@ if (isset($_POST['SelectedGLAccount']) and $_POST['SelectedGLAccount']<>'') {//I
 
 if (isset($_POST['SelectedUser']) and $_POST['SelectedUser']<>'') {//If POST not empty:
 	$SelectedUser = mb_strtoupper($_POST['SelectedUser']);
-} elseif (isset($_GET['SelectedUser']) and $_GET['SelectedGLAccount']<>'') {//If GET not empty:
+} elseif (isset($_GET['SelectedUser']) and $_GET['SelectedUser']<>'') {//If GET not empty:
 	$SelectedUser = mb_strtoupper($_GET['SelectedUser']);
 } else {// Unset empty SelectedUser:
 	unset($_GET['SelectedUser']);
@@ -119,7 +119,9 @@ if (!isset($SelectedGLAccount)) {// If is NOT set a GL account for users.
 				}
 			}
 		}
-	} elseif (isset($_GET['delete'])) {
+	} elseif ((isset($_GET['delete']) or isset($_GET['ToggleUpdate'])) and !isset($SelectedUser)) {
+		prnMsg(__('You have not selected a user'), 'error');
+	} elseif (isset($_GET['delete']) and isset($SelectedUser)) {
 		$SQL = "DELETE FROM glaccountusers
 			WHERE accountcode='" . $SelectedGLAccount . "'
 			AND userid='" . $SelectedUser . "'";
@@ -129,7 +131,7 @@ if (!isset($SelectedGLAccount)) {// If is NOT set a GL account for users.
 			unset($_GET['delete']);
 			unset($_POST['delete']);
 		}
-	} elseif (isset($_GET['ToggleUpdate'])) {
+	} elseif (isset($_GET['ToggleUpdate']) and isset($SelectedUser)) {
 		$SQL = "UPDATE glaccountusers
 				SET canupd='" . $_GET['ToggleUpdate'] . "'
 				WHERE accountcode='" . $SelectedGLAccount . "'
