@@ -79,9 +79,11 @@ if (DB_num_rows($Result) > 0) {
 				<td>' . ($MyRow['duedate'] ? ConvertSQLDate($MyRow['duedate']) : '-') . '</td>
 				<td>' . htmlspecialchars((string)$MyRow['status'], ENT_QUOTES, 'UTF-8') . '</td>
 				<td>' . htmlspecialchars((string)$RatingLabel, ENT_QUOTES, 'UTF-8') . '</td>
-				<td class="centre">
-					<a href="' . $RootPath . '/HRColleagueFeedbackEntry.php?FeedbackID=' . urlencode($MyRow['feedbackid']) . '&amp;From=HRMyColleagueFeedbacks">' . __('Edit') . '</a>
-				</td>
+				<td class="centre">';
+		if ($MyRow['status'] != 'Completed' and $MyRow['status'] != 'Cancelled') {
+			echo '<a href="' . $RootPath . '/HRColleagueFeedbackEntry.php?FeedbackID=' . urlencode($MyRow['feedbackid']) . '&amp;From=HRMyColleagueFeedbacks">' . __('Edit') . '</a>';
+		}
+		echo '</td>
 			</tr>';
 
 		if ($MyRow['comments']) {

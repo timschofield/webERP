@@ -279,11 +279,15 @@ if (DB_num_rows($Result) > 0) {
 				<td>' . nl2br(htmlspecialchars(CleanCommentText((string)$MyRow['areasforimprovement']), ENT_QUOTES, 'UTF-8')) . '</td>
 				<td>' . nl2br(htmlspecialchars(CleanCommentText((string)$MyRow['goalsnextperiod']), ENT_QUOTES, 'UTF-8')) . '</td>
 				<td>' . nl2br(htmlspecialchars(CleanCommentText((string)$MyRow['reviewercomments']), ENT_QUOTES, 'UTF-8')) . '</td>
-				<td class="centre">
-					<a href="' . $RootPath . '/HRAppraisalEntry.php?AppraisalID=' . 
-						urlencode($MyRow['appraisalid']) . '&amp;From=HRPerformanceAppraisals">' . __('Edit') . '</a> |
-					<a href="' . $RootPath . '/HRAppraisalCriteriaSummary.php?AppraisalID=' .
-						urlencode($MyRow['appraisalid']) . '&amp;From=HRPerformanceAppraisals">' . __('Details') . '</a>
+				<td class="centre">';
+
+		if ($MyRow['status'] != 'Completed' AND $MyRow['status'] != 'Cancelled') {
+			echo '<a href="' . $RootPath . '/HRAppraisalEntry.php?AppraisalID=' .
+					urlencode($MyRow['appraisalid']) . '&amp;From=HRPerformanceAppraisals">' . __('Edit') . '</a> | ';
+		}
+
+		echo '<a href="' . $RootPath . '/HRAppraisalCriteriaSummary.php?AppraisalID=' .
+					urlencode($MyRow['appraisalid']) . '&amp;From=HRPerformanceAppraisals">' . __('Details') . '</a>
 				</td>
 			</tr>';
 	}

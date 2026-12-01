@@ -165,9 +165,11 @@ if (DB_num_rows($Result) > 0) {
 				<td>' . htmlspecialchars((string)$MyRow['createdbyname'], ENT_QUOTES, 'UTF-8') . '</td>
 				<td>' . nl2br(htmlspecialchars($Comments, ENT_QUOTES, 'UTF-8')) . '</td>';
 		if (!$PrintPDF) {
-			$HTML .= '<td class="centre">
-					<a href="' . $RootPath . '/HRColleagueFeedbackEntry.php?FeedbackID=' . urlencode($MyRow['feedbackid']) . '&amp;From=HRColleagueFeedback">' . __('Edit') . '</a>
-				</td>';
+			$HTML .= '<td class="centre">';
+			if ($MyRow['status'] != 'Completed' and $MyRow['status'] != 'Cancelled') {
+				$HTML .= '<a href="' . $RootPath . '/HRColleagueFeedbackEntry.php?FeedbackID=' . urlencode($MyRow['feedbackid']) . '&amp;From=HRColleagueFeedback">' . __('Edit') . '</a>';
+			}
+			$HTML .= '</td>';
 		}
 		$HTML .= '</tr>';
 	}

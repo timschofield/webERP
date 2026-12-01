@@ -93,10 +93,14 @@ if (DB_num_rows($Result) > 0) {
 				<td>' . (isset($RatingLabels[$MyRow['overallrating']]) ?
 					htmlspecialchars($RatingLabels[$MyRow['overallrating']], ENT_QUOTES, 'UTF-8') :
 					'-') . '</td>
-				<td class="centre">
-					<a href="' . $RootPath . '/HRAppraisalEntry.php?AppraisalID=' .
-						urlencode($MyRow['appraisalid']) . '&amp;From=HRMyAppraisalsAsReviewer">' . __('Edit') . '</a>
-				</td>
+				<td class="centre">';
+
+		if ($MyRow['status'] != 'Completed' AND $MyRow['status'] != 'Cancelled') {
+			echo '<a href="' . $RootPath . '/HRAppraisalEntry.php?AppraisalID=' .
+					urlencode($MyRow['appraisalid']) . '&amp;From=HRMyAppraisalsAsReviewer">' . __('Edit') . '</a>';
+		}
+
+		echo '</td>
 			</tr>';
 
 		// Show comments if any
