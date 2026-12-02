@@ -9,7 +9,7 @@ For detailed changelogs of v4 and earlier, please refer to [CHANGELOG.md].
 
 ## [v5.0.0] - (unreleased)
 
-* increased minimum php requirements to version 8.1
+* increased minimum php requirements to version 8.2
 * removed support for php extension `mysql` to connect to the database. Use `mysqli` instead
 * db tables are now created using the `utf8_mb4` character set if the database supports it, instead of `utf8_mb3`,
   to allow full support of emojis and other unicode niceties.

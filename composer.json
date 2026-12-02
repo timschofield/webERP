@@ -14,7 +14,7 @@
 	],
 	"_note": "the mysqli extension is required by the installer. Once we add to it support for pgsql and pdo, it can be demoted to suggested",
 	"require": {
-		"php": "^8.1",
+		"php": "^8.2",
 		"ext-ctype": "*",
 		"ext-mbstring": "*",
 		"ext-mysqli": "*",
@@ -24,7 +24,7 @@
 		"gggeek/polyfill-gettext": "dev-main as 1.99.99",
 		"phplot/phplot": "dev-release-candidate-for-8.0.1 as 8.0.1-rc2",
 		"phpmailer/phpmailer": "^6.9",
-		"phpoffice/phpspreadsheet": "^5.0",
+		"phpoffice/phpspreadsheet": "^5.10",
 		"phpxmlrpc/phpxmlrpc": "^4.11.0",
 		"tecnickcom/tcpdf": "=6.8.0"
 	},
@@ -63,7 +63,7 @@
 	"_comment_2": "Since we ship dependecies, force Composer not to download anything which requires a bigger php version",
 	"config": {
 		"platform": {
-			"php": "8.1.0"
+			"php": "8.2.0"
 		}
 	}
 }

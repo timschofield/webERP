@@ -22,11 +22,11 @@ if (false) {
 	echo '<div class="success">' . __('Cookies are properly enabled in your browser') . '</div>';
 }
 
-//It's time to check the php version. The version should be 8.1 or above
+//It's time to check the php version. The version should be 8.2 or above
 /// @todo grab the version to check for from parsing composer.json
-if (version_compare(PHP_VERSION, '8.1.0') < 0) {
+if (version_compare(PHP_VERSION, '8.2.0') < 0) {
 	$InputError = 1;
-	echo '<div class="error">' . __('You PHP version should be equal or greater than') . ' 8.1</div>';
+	echo '<div class="error">' . __('You PHP version should be equal or greater than') . ' 8.2</div>';
 } else {
 	echo '<div class="success">' . __('Your PHP version is suitable for webERP') . '</div>';
 }
