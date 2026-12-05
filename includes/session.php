@@ -18,6 +18,9 @@ if (!isset($PathPrefix)) {
 
 require($PathPrefix.'vendor/autoload.php');
 
+/** @var string $RootPath */
+/** @var string $DBType */
+
 if (!file_exists($PathPrefix . 'config.php')) {
 	// gg: there is no need for htmlspecialchars here, as we never output $RootPath into html
 	/// @todo what if we are on a webpage in a subfolder?
@@ -37,8 +40,9 @@ if (!isset($AllowAnyone)) {
     $AllowAnyone = false;
 }
 
-if (isset($dbuser)) { //this gets past an upgrade issue where old versions used lower case variable names
-	/// @todo we should attempt to update the config.php file...
+if (isset($dbuser) and isset($dbpassword) and isset($dbType)) { 
+	// this gets past an upgrade issue where old versions used lower case variable names
+	// @todo we should attempt to update the config.php file...
 	$DBUser = $dbuser;
 	$DBPassword = $dbpassword;
 	$DBType = $dbType;
@@ -110,11 +114,9 @@ if (isset($_SESSION['DatabaseName']) or $AllowAnyone == true) {
 
 	foreach ($_POST as $PostVariableName => $PostVariableValue) {
 		if (gettype($PostVariableValue) != 'array') {
-			//$_POST[$PostVariableName] = quote_smart($PostVariableValue);
 			$_POST[$PostVariableName] = DB_escape_string(htmlspecialchars($PostVariableValue, ENT_QUOTES, 'UTF-8'));
 		} else {
 			foreach ($PostVariableValue as $PostArrayKey => $PostArrayValue) {
-				//$PostVariableValue[$PostArrayKey] = quote_smart($PostVariableValue[$PostArrayKey]);
 				$_POST[$PostVariableName][$PostArrayKey] = DB_escape_string(htmlspecialchars($PostArrayValue, ENT_QUOTES, 'UTF-8'));
 			}
 		}
@@ -390,27 +392,25 @@ if (!isset($_POST['CompanyNameField']) and sizeof($_POST) > 0 and !isset($AllowA
 }
 
 /// @todo move to LoginFunctions.php
+/** @param string $Password */
 function CryptPass($Password) {
 	$Hash = password_hash($Password, PASSWORD_DEFAULT);
 	return $Hash;
 }
 
 /// @todo move to LoginFunctions.php
+/**
+ * @param string $Password
+ * @param string $Hash
+ */
 function VerifyPass($Password, $Hash) {
 	return password_verify($Password, $Hash);
 }
 
+/** @param string $PathPrefix */
 function HighestFileName($PathPrefix) {
 	$files = glob($PathPrefix.'sql/updates/*.php');
 	natsort($files);
 	$LastFile = array_pop($files);
 	return $LastFile ? basename($LastFile, ".php") : '';
 }
-
-/*function quote_smart($Value) {
-	// Quote if not integer
-	if (!is_numeric($Value)) {
-		$Value = "'" . DB_escape_string($Value) . "'";
-	}
-	return $Value;
-}*/
