@@ -1,6 +1,37 @@
 <?php
 
-/// @deprecated this script seems unused. Also, it does not belong to the 'includes' folder...
+// webERP's first example script! :-)
+
+// This file appears to be a standalone prototype or possible test/demo for generating one EDI message from
+// a partner’s database template. It was moved from the root directory as not used and broken, but potentially
+// still useful as a template. The script:
+// 
+// - sets EDI header/reference and directory values
+// - selects the hard-coded partner WALMON and message type INVOIC
+// - fetches that partner’s ordered message lines from edimessageformat
+// - substitutes bracketed placeholders
+// - prints each generated line and writes the lines to an output file
+// 
+// There are several issues with the script as written:
+// 
+// - It opens a file using $EDI_Pending, but that variable is never defined; the nearby configured variable
+//   is $EDI_MsgPending (EDIconfig.php:24, EDIconfig.php:54).
+// 
+// - The placeholder loop never advances its search position. A [ located after the first character
+//   can therefore make the loop repeat indefinitely; a [ at position zero is also missed because the
+//   condition treats 0 like false (EDIconfig.php:62, EDIconfig.php:73).
+// 
+// - Its hard-coded test partner and message type make it unsuitable as a general EDI sender.
+// 
+// The configured EDI values are also represented in company configuration (GetConfig.php:165). The active
+// invoice-sending path instead reads session configuration, selects templates per customer, and uses a
+// separate substitution include (EDISendInvoices.php:67, EDISendInvoices.php:101). 
+// 
+// That being said, it seems this file could be useful as an example to help anyone attempting to use webERP
+// EDI functionality. If anyone is so inclined, it would be good to update this script so that it works and
+// also update the EDI section in the Manual to reference this script as a working example and elaborate on
+// its function.
+//
 
 require(__DIR__ . '/session.php');
 
