@@ -362,15 +362,9 @@ echo '<field>
 		</select>
 	</field>';
 
-echo '<field>
-		<label>' . __('Employment Type') . ':</label>
-		<select name="EmploymentType">
-			<option value="Full-Time"' . (isset($_POST['EmploymentType']) && $_POST['EmploymentType'] == 'Full-Time' ? ' selected="selected"' : '') . '>' . __('Full-Time') . '</option>
-			<option value="Part-Time"' . (isset($_POST['EmploymentType']) && $_POST['EmploymentType'] == 'Part-Time' ? ' selected="selected"' : '') . '>' . __('Part-Time') . '</option>
-			<option value="Contract"' . (isset($_POST['EmploymentType']) && $_POST['EmploymentType'] == 'Contract' ? ' selected="selected"' : '') . '>' . __('Contract') . '</option>
-			<option value="Temporary"' . (isset($_POST['EmploymentType']) && $_POST['EmploymentType'] == 'Temporary' ? ' selected="selected"' : '') . '>' . __('Temporary') . '</option>
-		</select>
-	</field>';
+echo FieldToSelectOneEmploymentType(
+	'EmploymentType', $_POST['EmploymentType'] ?? null, __('Employment Type'), Required: false
+);
 
 // Location dropdown
 echo '<field>
@@ -505,18 +499,10 @@ if (!isset($SelectedEmployee)) {
 	}
 	echo '</select>
 		</field>';
-	echo '<field>
-			<label for="SearchEmploymentType">' . __('Employment Type') . ':</label>
-			<select id="SearchEmploymentType" name="SearchEmploymentType">
-				<option value="">' . __('All') . '</option>';
-	$EmploymentTypes = array('Full-Time', 'Part-Time', 'Contract', 'Temporary');
-	foreach ($EmploymentTypes as $EmploymentType) {
-		$Selected = isset($_POST['SearchEmploymentType']) && $_POST['SearchEmploymentType'] == $EmploymentType
-			? ' selected="selected"' : '';
-		echo '<option value="' . $EmploymentType . '"' . $Selected . '>' . __($EmploymentType) . '</option>';
-	}
-	echo '</select>
-		</field>';
+	echo FieldToSelectOneEmploymentType(
+		'SearchEmploymentType', $_POST['SearchEmploymentType'] ?? null, __('Employment Type'),
+		Required: false, IncludeAll: true
+	);
 	echo '<div class="centre">
 			<input type="submit" name="SearchButton" value="' . __('Search') . '" />
 		</div>';

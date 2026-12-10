@@ -343,15 +343,9 @@ foreach ($Statuses as $Status) {
 echo '</select>
 	</field>';
 
-echo '<field>
-		<label for="EmploymentType">' . __('Employment Type') . ':</label>
-		<select name="EmploymentType">';
-$Types = array('Full-Time', 'Part-Time', 'Contract', 'Temporary', 'Intern');
-foreach ($Types as $Type) {
-	echo '<option value="' . $Type . '"' . ($EmploymentType == $Type ? ' selected="selected"' : '') . '>' . __($Type) . '</option>';
-}
-echo '</select>
-	</field>';
+echo FieldToSelectOneEmploymentType(
+	'EmploymentType', $EmploymentType, __('Employment Type'), Required: false, IncludeIntern: true
+);
 
 // Location dropdown
 echo '<field>

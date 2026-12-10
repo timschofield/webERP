@@ -4,6 +4,7 @@
 
 require(__DIR__ . '/includes/session.php');
 require_once(__DIR__ . '/includes/HRPerformanceHelper.php');
+require_once(__DIR__ . '/includes/UIGeneralFunctions.php');
 
 $Title = __('Employee Compensation');
 $ViewTopic = 'HumanResources';
@@ -69,20 +70,12 @@ while ($Row = DB_fetch_array($Result)) {
 }
 
 echo '</select>
-			</field>
-			<field>
-				<label for="SearchEmploymentType">' . __('Employment Type') . ':</label>
-				<select id="SearchEmploymentType" name="SearchEmploymentType">
-					<option value="">' . __('All') . '</option>';
-$EmploymentTypes = array('Full-Time', 'Part-Time', 'Contract', 'Temporary');
-foreach ($EmploymentTypes as $EmploymentType) {
-	$Selected = isset($_POST['SearchEmploymentType']) && $_POST['SearchEmploymentType'] == $EmploymentType
-		? ' selected="selected"' : '';
-	echo '<option value="' . $EmploymentType . '"' . $Selected . '>' . __($EmploymentType) . '</option>';
-}
-
-echo '</select>
-			</field>
+			</field>';
+echo FieldToSelectOneEmploymentType(
+	'SearchEmploymentType', $_POST['SearchEmploymentType'] ?? null, __('Employment Type'),
+	Required: false, IncludeAll: true
+);
+echo '
 		</fieldset>
 		<div class="centre">
 			<input type="submit" name="SearchButton" value="' . __('Search') . '" />
