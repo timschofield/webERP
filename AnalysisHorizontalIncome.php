@@ -569,8 +569,11 @@ if ((!isset($_POST['PeriodFrom']) or !isset($_POST['PeriodTo'])) or isset($_POST
 		'<input name="FormID" type="hidden" value="', $_SESSION['FormID'], '" />', // Resend report parameters:
 		'<input type="hidden" name="PeriodFrom" value="', $_POST['PeriodFrom'], '" />',
 		'<input type="hidden" name="PeriodTo" value="', $_POST['PeriodTo'], '" />',
-		'<input name="ShowDetail" type="hidden" value="', $_POST['ShowDetail'], '" />',
-		'<input name="ShowZeroBalance" type="hidden" value="', ($_POST['ShowZeroBalance'] ?? 0), '" />',
+		'<input name="ShowDetail" type="hidden" value="', $_POST['ShowDetail'], '" />';
+	if (isset($_POST['ShowZeroBalance'])) {
+		echo '<input name="ShowZeroBalance" type="hidden" value="on" />';
+	}
+	echo
 		'<div class="centre noPrint">', // Form buttons:
 			'<button onclick="window.print()" type="button"><img alt="" src="', $RootPath, '/css/', $Theme,
 				'/images/printer.png" /> ', __('Print'), '</button>', // "Print" button.
