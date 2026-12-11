@@ -47,7 +47,7 @@ if (isset($_GET['NewReport'])) {
 	$_POST['NewReport'] = $_GET['NewReport'];
 }
 
-include(__DIR__ . '/includes/SQL_CommonFunctions.php');
+include_once(__DIR__ . '/includes/SQL_CommonFunctions.php');
 include(__DIR__ . '/includes/AccountSectionsDef.php');// This loads the $Sections variable.
 
 if (isset($_POST['PeriodFrom']) and ($_POST['PeriodFrom'] > $_POST['PeriodTo'])) {

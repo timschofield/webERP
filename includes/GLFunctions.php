@@ -105,8 +105,8 @@ Returns:
 @param int|float|string $SelectedPeriod
 @param int|float|string $PreviousPeriod
 */
-function RelativeChange($SelectedPeriod, $PreviousPeriod) {
-	include(__DIR__ . '/SQL_CommonFunctions.php');
+function RelativeChange(float|int $SelectedPeriod, float|int $PreviousPeriod): string {
+	include_once(__DIR__ . '/SQL_CommonFunctions.php');
 	// Calculates the relative change between selected and previous periods. Uses percent with locale number format.
 	if (ABS($PreviousPeriod) >= CurrencyTolerance($_SESSION['CompanyRecord']['currencydefault'])) {
 		return locale_number_format(($SelectedPeriod - $PreviousPeriod) * 100 / $PreviousPeriod,
