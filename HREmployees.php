@@ -346,6 +346,7 @@ echo FieldToSelectOneEmployee(
 	'SupervisorID', $_POST['SupervisorID'] ?? null, __('Supervisor'), Required: false,
 	Options: array(
 		'Display' => 'user-name-number',
+		'Order' => 'userid',
 		'ExcludeEmployeeID' => (int)($SelectedEmployee ?? 0),
 		'Placeholder' => __('None'),
 		'PlaceholderValue' => '0',
