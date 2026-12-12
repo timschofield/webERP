@@ -98,7 +98,7 @@ if (isset($_POST['SubmitStep'])) {
 	}
 	if ((int)$_POST['StepNumber'] == 0) {
 		$InputError = 1;
-		prnMsg(__('The step number muand be specified'), 'error');
+		prnMsg(__('The step number must be specified'), 'error');
 	}
 
 	if ($InputError != 1) {
@@ -202,17 +202,11 @@ if (!isset($_GET['steps'])) {
 	}
 
 	echo '</select>
-			</field>
-
-
-				<label for="MinAnnualSalary">' . __('Minimum Monthly Salary') . ':</label>
-			'', '', '', false, false, $SalaryPattern, 'decimal');
-				<label for="MidAnnualSalary">' . __('Mid Monthly Salary') . ':</label>
-			'', '', '', false, false, $SalaryPattern, 'decimal');
-				<label for="MaxAnnualSalary">' . __('Maximum Monthly Salary') . ':</label>
-			'', '', '', false, false, $SalaryPattern, 'decimal');
 			</field>';
-			<field>
+	echo FieldToSelectOneNumber('MinAnnualSalary', $MinAnnualSalary, 15, 20, __('Minimum Monthly Salary'), '', '', '', true, false, $SalaryPattern, 'decimal');
+	echo FieldToSelectOneNumber('MidAnnualSalary', $MidAnnualSalary, 15, 20, __('Mid Monthly Salary'), '', '', '', true, false, $SalaryPattern, 'decimal');
+	echo FieldToSelectOneNumber('MaxAnnualSalary', $MaxAnnualSalary, 15, 20, __('Maximum Monthly Salary'), '', '', '', true, false, $SalaryPattern, 'decimal');
+	echo '<field>
 				<label for="Active">' . __('Active') . ':</label>
 				<input type="checkbox" name="Active" value="1"' . ($Active ? ' checked="checked"' : '') . ' />
 			</field>
@@ -246,9 +240,6 @@ if (DB_num_rows($Result) > 0) {
 				<td>' . htmlspecialchars($Row['paygradename'], ENT_QUOTES, 'UTF-8') . '</td>
 				<td>' . htmlspecialchars((string)$Row['currencycode'], ENT_QUOTES, 'UTF-8') . '</td>
 				<td class="number">' . locale_number_format($Row['minsalary'], $_SESSION['CompanyRecord']['decimalplaces']) . '</td>
-					locale_number_format($Row['minsalary'], 0) .
-					locale_number_format($Row['midsalary'], 0) .
-					locale_number_format($Row['maxsalary'], 0) .
 				<td class="number">' . locale_number_format($Row['midsalary'], $_SESSION['CompanyRecord']['decimalplaces']) . '</td>
 				<td class="number">' . locale_number_format($Row['maxsalary'], $_SESSION['CompanyRecord']['decimalplaces']) . '</td>
 				<td>' . ($Row['active'] ? __('Yes') : __('No')) . '</td>
