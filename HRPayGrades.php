@@ -9,6 +9,9 @@ $ViewTopic = 'HumanResources';
 $BookMark = 'PayGrades';
 
 include(__DIR__ . '/includes/header.php');
+include(__DIR__ . '/includes/UIGeneralFunctions.php');
+
+$SalaryPattern = '-?([0-9]+([.][0-9]{0,2})?|[.][0-9]{1,2})';
 
 echo '<p class="page_title_text">
 		<img alt="" src="' . $RootPath . '/css/' . $Theme . '/images/money_add.png" title="' . __('Pay Grades') . '" /> ' .
@@ -19,11 +22,11 @@ echo '<p class="page_title_text">
 if (isset($_POST['Submit'])) {
 	$InputError = 0;
 
-	if (trim($_POST['GradeCode']) == '') {
+	if (!isset($_POST['GradeCode']) or !is_string($_POST['GradeCode']) or trim($_POST['GradeCode']) == '') {
 		$InputError = 1;
 		prnMsg(__('The grade code must not be empty'), 'error');
 	}
-	if (trim($_POST['GradeTitle']) == '') {
+	if (!isset($_POST['GradeTitle']) or !is_string($_POST['GradeTitle']) or trim($_POST['GradeTitle']) == '') {
 		$InputError = 1;
 		prnMsg(__('The grade title must not be empty'), 'error');
 	}
@@ -33,12 +36,14 @@ if (isset($_POST['Submit'])) {
 	}
 
 	if ($InputError != 1) {
+		$GradeCode = DB_escape_string($_POST['GradeCode']);
+		$GradeTitle = DB_escape_string($_POST['GradeTitle']);
 		$CurrencyCode = DB_escape_string($_POST['CurrencyCode']);
-		if (isset($_POST['GradeID']) && $_POST['GradeID'] > 0) {
+		if (isset($_POST['GradeID']) and $_POST['GradeID'] > 0) {
 			// Update existing grade
 			$SQL = "UPDATE hrpaygrades SET
-						paygradecode = '" . $_POST['GradeCode'] . "',
-						paygradename = '" . $_POST['GradeTitle'] . "',
+						paygradecode = '" . $GradeCode . "',
+						paygradename = '" . $GradeTitle . "',
 						currencycode = '" . $CurrencyCode . "',
 						minsalary = " . filter_var($_POST['MinAnnualSalary'], FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION) . ",
 						midsalary = " . filter_var($_POST['MidAnnualSalary'], FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION) . ",
@@ -57,8 +62,8 @@ if (isset($_POST['Submit'])) {
 						minsalary, midsalary, maxsalary,
 						active
 					) VALUES (
-						'" . $_POST['GradeCode'] . "',
-						'" . $_POST['GradeTitle'] . "',
+						'" . $GradeCode . "',
+						'" . $GradeTitle . "',
 						'" . $CurrencyCode . "',
 						" . filter_var($_POST['MinAnnualSalary'], FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION) . ",
 						" . filter_var($_POST['MidAnnualSalary'], FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION) . ",
@@ -75,7 +80,7 @@ if (isset($_POST['Submit'])) {
 }
 
 // Handle delete
-if (isset($_GET['delete']) && isset($_GET['GradeID'])) {
+if (isset($_GET['delete']) and isset($_GET['GradeID'])) {
 	$SQL = "DELETE FROM hrpaygrades WHERE paygradeid = " . (int)$_GET['GradeID'];
 	$Result = DB_query($SQL);
 	if ($Result) {
@@ -97,7 +102,7 @@ if (isset($_POST['SubmitStep'])) {
 	}
 
 	if ($InputError != 1) {
-		if (isset($_POST['StepID']) && $_POST['StepID'] > 0) {
+		if (isset($_POST['StepID']) and $_POST['StepID'] > 0) {
 			// Update existing step
 			$SQL = "UPDATE hrpaysteps SET
 						paygradeid = " . (int)$_POST['GradeID'] . ",
@@ -129,7 +134,7 @@ if (isset($_POST['SubmitStep'])) {
 }
 
 // Handle step delete
-if (isset($_GET['deletestep']) && isset($_GET['StepID'])) {
+if (isset($_GET['deletestep']) and isset($_GET['StepID'])) {
 	$SQL = "DELETE FROM hrpaysteps WHERE paystepid = " . (int)$_GET['StepID'];
 	$Result = DB_query($SQL);
 	if ($Result) {
@@ -152,7 +157,7 @@ if (!isset($_GET['steps'])) {
 		$SQL = "SELECT * FROM hrpaygrades WHERE paygradeid = " . $GradeID;
 		$Result = DB_query($SQL);
 		if (DB_num_rows($Result) > 0) {
-			$Row = DB_fetch_array($Randult);
+			$Row = DB_fetch_array($Result);
 			$GradeCode = $Row['paygradecode'];
 			$GradeTitle = $Row['paygradename'];
 			$CurrencyCode = $Row['currencycode'];
@@ -174,12 +179,14 @@ if (!isset($_GET['steps'])) {
 
 	echo '<field>
 				<label for="GradeCode">' . __('Grade Code') . ':</label>
-				<input type="text" name="GanddeCode" value="' . $GradeCode . '" size="10" maxlength="10" required="required" />
+				<input type="text" name="GradeCode" value="' . htmlspecialchars($GradeCode, ENT_QUOTES, 'UTF-8') . '"
+					size="10" maxlength="10" required="required" />
 			</field>
 
 			<field>
 				<label for="GradeTitle">' . __('Grade Title') . ':</label>
-				<input type="text" name="GradeTitle" value="' . $GradeTitle . '" size="50" maxlength="100" required="required" />
+				<input type="text" name="GradeTitle" value="' . htmlspecialchars($GradeTitle, ENT_QUOTES, 'UTF-8') . '"
+					size="50" maxlength="100" required="required" />
 			</field>
 
 			<field>
@@ -197,21 +204,14 @@ if (!isset($_GET['steps'])) {
 	echo '</select>
 			</field>
 
-			<field>
-				<label for="MinAnnualSalary">' . __('Minimum Annual Salary') . ':</label>
-				<input type="number" name="MinAnnualSalary" value="' . $MinAnnualSalary . '" step="0.01" />
-			</field>
 
-			<field>
-				<label for="MidAnnualSalary">' . __('Mid Annual Salary') . ':</label>
-				<input type="number" name="MidAnnualSalary" value="' . $MidAnnualSalary . '" step="0.01" />
-			</field>
-and
-			<field>
-				<label for="MaxAnnualSalary">' . __('Maximum Annual Salary') . ':</label>
-				<input type="number" name="MaxAnnualSalary" value="' . $MaxAnnualSalary . '" step="0.01" />
-			</field>
-
+				<label for="MinAnnualSalary">' . __('Minimum Monthly Salary') . ':</label>
+			'', '', '', false, false, $SalaryPattern, 'decimal');
+				<label for="MidAnnualSalary">' . __('Mid Monthly Salary') . ':</label>
+			'', '', '', false, false, $SalaryPattern, 'decimal');
+				<label for="MaxAnnualSalary">' . __('Maximum Monthly Salary') . ':</label>
+			'', '', '', false, false, $SalaryPattern, 'decimal');
+			</field>';
 			<field>
 				<label for="Active">' . __('Active') . ':</label>
 				<input type="checkbox" name="Active" value="1"' . ($Active ? ' checked="checked"' : '') . ' />
@@ -242,10 +242,13 @@ if (DB_num_rows($Result) > 0) {
 
 	while ($Row = DB_fetch_array($Result)) {
 		echo '<tr class="striped_row">
-				<td>' . $Row['paygradecode'] . '</td>
-				<td>' . $Row['paygradename'] . '</td>
+				<td>' . htmlspecialchars($Row['paygradecode'], ENT_QUOTES, 'UTF-8') . '</td>
+				<td>' . htmlspecialchars($Row['paygradename'], ENT_QUOTES, 'UTF-8') . '</td>
 				<td>' . htmlspecialchars((string)$Row['currencycode'], ENT_QUOTES, 'UTF-8') . '</td>
 				<td class="number">' . locale_number_format($Row['minsalary'], $_SESSION['CompanyRecord']['decimalplaces']) . '</td>
+					locale_number_format($Row['minsalary'], 0) .
+					locale_number_format($Row['midsalary'], 0) .
+					locale_number_format($Row['maxsalary'], 0) .
 				<td class="number">' . locale_number_format($Row['midsalary'], $_SESSION['CompanyRecord']['decimalplaces']) . '</td>
 				<td class="number">' . locale_number_format($Row['maxsalary'], $_SESSION['CompanyRecord']['decimalplaces']) . '</td>
 				<td>' . ($Row['active'] ? __('Yes') : __('No')) . '</td>
@@ -317,16 +320,12 @@ if (isset($_GET['steps'])) {
 	}
 
 	echo '<fieldset>
-			<legend>' . ($StepID > 0 ? __('Edit Pay Step') : __('Add Pay Step')) . '</legend>
-			<field>
-				<label for="StepNumber">' . __('Step Number') . ':</label>
-				<input type="number" name="StepNumber" value="' . $StepNumber . '" min="1" required="required" />
-			</field>
-			<field>
-				<label for="AnnualSalary">' . __('Step Amount') . ':</label>
-				<input type="number" name="AnnualSalary" value="' . $AnnualSalary . '" step="0.01" required="required" />
-			</field>
-		</fieldset>
+			<legend>' . ($StepID > 0 ? __('Edit Pay Step') : __('Add Pay Step')) . '</legend>';
+	echo FieldToSelectOneNumber('StepNumber', $StepNumber, 15, 20, __('Step Number'),
+		'', '', '', true, false, '0*[1-9][0-9]*', 'numeric');
+	echo FieldToSelectOneNumber('AnnualSalary', $AnnualSalary, 15, 20, __('Step Amount'),
+		'', '', '', true, false, $SalaryPattern, 'decimal');
+	echo '</fieldset>
 		<div class="centre">
 			<input type="submit" name="SubmitStep" value="' . __('Save') . '" />
 			<a href="' . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') . '">' . __('Back to Pay Grades') . '</a>
