@@ -106,9 +106,9 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 	$GrpPrdActual = array(0);
 	$GrpPrdLY = array(0);
 	$GrpPrdBudget = array(0);
-	$TotalIncome = 0;
-	$TotalBudgetIncome = 0;
-	$TotalLYIncome = 0;
+	$TotalIncomeActual = 0;
+	$TotalIncomeBudget = 0;
+	$TotalIncomeLY = 0;
 
 	$PeriodProfitLossActual = 0;
 	$PeriodProfitLossBudget = 0;
@@ -266,9 +266,6 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 							<td>&nbsp;</td>
 							<td class="number">' . locale_number_format(-$SectionPrdLY, $_SESSION['CompanyRecord']['decimalplaces']) . '</td>
 						</tr>';
-					$TotalIncomeActual = - $SectionPrdActual;
-					$TotalIncomeBudget = - $SectionPrdBudget;
-					$TotalIncomeLY = - $SectionPrdLY;
 				}
 				else {
 					$HTML .= '<tr class="total_row">
@@ -390,6 +387,11 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 		$AccountPeriodActual = isset($ThisYearActuals[$MyRow['accountcode']]) ? $ThisYearActuals[$MyRow['accountcode']] : 0;
 		$AccountPeriodBudget = $PeriodBudgetRow['periodbudget'];
 		$AccountPeriodLY = isset($LastYearActuals[$MyRow['accountcode']]) ? $LastYearActuals[$MyRow['accountcode']] : 0;
+		if ($Section == 1) {
+			$TotalIncomeActual -= $AccountPeriodActual;
+			$TotalIncomeBudget -= $AccountPeriodBudget;
+			$TotalIncomeLY -= $AccountPeriodLY;
+		}
 		$PeriodProfitLossActual += $AccountPeriodActual;
 		$PeriodProfitLossBudget += $AccountPeriodBudget;
 		$PeriodProfitLossLY += $AccountPeriodLY;
