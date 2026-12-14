@@ -545,6 +545,7 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 		'<input name="PeriodFrom" type="hidden" value="' . $_POST['PeriodFrom'] . '" />', '<input name="PeriodTo" type="hidden" value="' . $_POST['PeriodTo'] . '" />', '<div class="centre">
 			<input type="submit" name="close" value="' . __('Close') . '" onclick="window.close()" />
 		</div>' . '</form>';
+		include(__DIR__ . '/includes/footer.php');
 	}
 
 } else {
