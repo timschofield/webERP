@@ -3,6 +3,7 @@
 /* HR Positions Maintenance */
 
 require(__DIR__ . '/includes/session.php');
+require_once(__DIR__ . '/includes/UIGeneralFunctions.php');
 
 $Title = __('HR Positions');
 $ViewTopic = 'HumanResources';
@@ -152,41 +153,18 @@ echo '<field>
 		<input type="text" name="PositionTitle" required="required" size="50" maxlength="100" value="' . (isset($_POST['positiontitle']) ? $_POST['positiontitle'] : '') . '" />
 	</field>';
 
-echo '<field>
-		<label for="DepartmentID">' . __('Department') . ':</label>
-		<select name="DepartmentID">';
-echo '<option value="0">' . __('None') . '</option>';
-$SQL = "SELECT departmentid, description FROM departments WHERE active = 1 ORDER BY description";
-$Result = DB_query($SQL);
-while ($Row = DB_fetch_array($Result)) {
-	if (isset($_POST['departmentid']) AND $_POST['departmentid'] == $Row['departmentid']) {
-		echo '<option selected="selected" value="' . $Row['departmentid'] . '">' . $Row['description'] . '</option>';
-	} else {
-		echo '<option value="' . $Row['departmentid'] . '">' . $Row['description'] . '</option>';
-	}
-}
-echo '</select>
-	</field>';
+echo FieldToSelectOneDepartment(
+	'DepartmentID', $_POST['departmentid'] ?? null, __('Department'), Required: false,
+	Options: array('ActiveOnly' => true, 'Placeholder' => __('None'), 'PlaceholderValue' => '0')
+);
 
-echo '<field>
-		<label for="ReportsToPositionID">' . __('Reports To Position') . ':</label>
-		<select name="ReportsToPositionID">';
-echo '<option value="0">' . __('None') . '</option>';
-$SQL = "SELECT positionid, positiontitle FROM hrpositions WHERE active = 1";
-if (isset($SelectedPosition)) {
-	$SQL .= " AND positionid != '" . $SelectedPosition . "'";
-}
-$SQL .= " ORDER BY positiontitle";
-$Result = DB_query($SQL);
-while ($Row = DB_fetch_array($Result)) {
-	if (isset($_POST['reportstopositionid']) AND $_POST['reportstopositionid'] == $Row['positionid']) {
-		echo '<option selected="selected" value="' . $Row['positionid'] . '">' . $Row['positiontitle'] . '</option>';
-	} else {
-		echo '<option value="' . $Row['positionid'] . '">' . $Row['positiontitle'] . '</option>';
-	}
-}
-echo '</select>
-	</field>';
+echo FieldToSelectOnePosition(
+	'ReportsToPositionID', $_POST['reportstopositionid'] ?? null, __('Reports To Position'), Required: false,
+	Options: array(
+		'ActiveOnly' => true, 'ExcludePositionID' => $SelectedPosition ?? null,
+		'Placeholder' => __('None'), 'PlaceholderValue' => '0'
+	)
+);
 
 echo '<field>
 		<label for="PayGradeID">' . __('Pay Grade') . ':</label>

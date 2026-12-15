@@ -3,6 +3,7 @@
 /* HR Performance Criteria Management */
 
 require(__DIR__ . '/includes/session.php');
+require_once(__DIR__ . '/includes/UIGeneralFunctions.php');
 
 $Title = __('Performance Criteria');
 $ViewTopic = 'HumanResources';
@@ -136,19 +137,10 @@ if (true) {
 				<textarea name="Description" rows="3" cols="50">' . htmlspecialchars($Description) . '</textarea>
 			</field>';
 
+	echo FieldToSelectOnePosition(
+		'PositionID', $PositionID, __('Position'), Options: array('ActiveOnly' => true, 'PlaceholderValue' => '0')
+	);
 	echo '<field>
-				<label for="PositionID">' . __('Position') . ':</label>
-				<select name="PositionID" required="required">';
-	echo '<option value="0">' . __('Select Position') . '</option>';
-	$SQL = "SELECT positionid, positiontitle FROM hrpositions WHERE active = 1 ORDER BY positiontitle";
-	$Result = DB_query($SQL);
-	while ($PositionRow = DB_fetch_array($Result)) {
-		echo '<option value="' . $PositionRow['positionid'] . '"' . ($PositionID == $PositionRow['positionid'] ? ' selected="selected"' : '') . '>' . htmlspecialchars($PositionRow['positiontitle'], ENT_QUOTES, 'UTF-8') . '</option>';
-	}
-	echo '</select>
-			</field>
-
-			<field>
 				<label for="Category">' . __('Category') . ':</label>
 				<select name="Category">
 					<option value="Core Skills"' . ($Category == 'Core Skills' ? ' selected="selected"' : '') . '>' . __('Core Skills') . '</option>

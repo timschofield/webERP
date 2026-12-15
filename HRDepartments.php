@@ -253,21 +253,10 @@ echo '<field>
 	</field>';
 
 // Parent Department dropdown
-echo '<field>
-		<label for="ParentDepartmentID">' . __('Parent Department') . ':</label>
-		<select name="ParentDepartmentID">';
-echo '<option value="0">' . __('None') . '</option>';
-$SQL = "SELECT departmentid, description FROM departments WHERE active = 1 ORDER BY description";
-$Result = DB_query($SQL);
-while ($MyRow = DB_fetch_array($Result)) {
-	if (isset($_POST['ParentDepartmentID'] )AND $_POST['ParentDepartmentID'] == $MyRow['departmentid']) {
-		echo '<option selected="selected" value="' . $MyRow['departmentid'] . '">' . $MyRow['description'] . '</option>';
-	} else {
-		echo '<option value="' . $MyRow['departmentid'] . '">' . $MyRow['description'] . '</option>';
-	}
-}
-echo '</select>
-	</field>';
+echo FieldToSelectOneDepartment(
+	'ParentDepartmentID', $_POST['ParentDepartmentID'] ?? null, __('Parent Department'), Required: false,
+	Options: array('ActiveOnly' => true, 'Placeholder' => __('None'), 'PlaceholderValue' => '0')
+);
 
 // Manager dropdown
 echo FieldToSelectOneEmployee(

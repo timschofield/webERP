@@ -28,37 +28,13 @@ echo '<form method="post" action="' . htmlspecialchars($_SERVER['PHP_SELF'], ENT
 				<label for="Keywords">' . __('Name or Number') . ':</label>
 				<input type="text" id="Keywords" name="Keywords" size="20" value="' .
 					htmlspecialchars((string)($_POST['Keywords'] ?? ''), ENT_QUOTES, 'UTF-8') . '" />
-			</field>
-			<field>
-				<label for="SearchDepartment">' . __('Department') . ':</label>
-				<select id="SearchDepartment" name="SearchDepartment">
-					<option value="">' . __('All') . '</option>';
-
-$SQL = "SELECT departmentid, description FROM departments WHERE active = 1 ORDER BY description";
-$Result = DB_query($SQL);
-while ($Row = DB_fetch_array($Result)) {
-	$Selected = isset($_POST['SearchDepartment']) && $_POST['SearchDepartment'] == $Row['departmentid']
-		? ' selected="selected"' : '';
-	echo '<option value="' . $Row['departmentid'] . '"' . $Selected . '>' .
-		htmlspecialchars($Row['description'], ENT_QUOTES, 'UTF-8') . '</option>';
-}
-
-echo '</select>
-			</field>
-			<field>
-				<label for="SearchStatus">' . __('Status') . ':</label>
-				<select id="SearchStatus" name="SearchStatus">
-					<option value="">' . __('All') . '</option>';
-$EmploymentStatuses = array('Active', 'Terminated', 'On Leave', 'Suspended');
-foreach ($EmploymentStatuses as $EmploymentStatus) {
-	$Selected = $SearchStatus == $EmploymentStatus
-		? ' selected="selected"' : '';
-	echo '<option value="' . $EmploymentStatus . '"' . $Selected . '>' . __($EmploymentStatus) . '</option>';
-}
-
-echo '</select>
-			</field>
-			<field>
+			</field>';
+echo FieldToSelectOneDepartment(
+	'SearchDepartment', $_POST['SearchDepartment'] ?? null, __('Department'), Required: false,
+	Options: array('ActiveOnly' => true, 'Placeholder' => __('All'))
+);
+echo FieldToSelectOneEmployeeStatus('SearchStatus', $SearchStatus, __('Status'), Required: false, IncludeAll: true);
+echo '<field>
 				<label for="SearchPayGrade">' . __('Pay Grade') . ':</label>
 				<select id="SearchPayGrade" name="SearchPayGrade">
 					<option value="">' . __('All') . '</option>';
@@ -75,22 +51,11 @@ while ($Row = DB_fetch_array($Result)) {
 }
 
 echo '</select>
-			</field>
-			<field>
-				<label for="SearchPosition">' . __('Position') . ':</label>
-				<select id="SearchPosition" name="SearchPosition">
-					<option value="">' . __('All') . '</option>';
-$SQL = "SELECT positionid, positiontitle FROM hrpositions ORDER BY positiontitle";
-$Result = DB_query($SQL);
-while ($Row = DB_fetch_array($Result)) {
-	$Selected = isset($_POST['SearchPosition']) && $_POST['SearchPosition'] == $Row['positionid']
-		? ' selected="selected"' : '';
-	echo '<option value="' . $Row['positionid'] . '"' . $Selected . '>' .
-		htmlspecialchars($Row['positiontitle'], ENT_QUOTES, 'UTF-8') . '</option>';
-}
-
-echo '</select>
 			</field>';
+echo FieldToSelectOnePosition(
+	'SearchPosition', $_POST['SearchPosition'] ?? null, __('Position'), Required: false,
+	Options: array('Placeholder' => __('All'))
+);
 echo FieldToSelectOneEmploymentType(
 	'SearchEmploymentType', $_POST['SearchEmploymentType'] ?? null, __('Employment Type'),
 	Required: false, IncludeAll: true

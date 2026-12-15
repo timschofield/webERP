@@ -70,18 +70,10 @@ echo '<field>
 			</select>
 		</field>';
 
-echo '<field>
-			<label for="DepartmentID">' . __('Department') . ':</label>
-			<select name="DepartmentID">
-				<option value="">' . __('All Departments') . '</option>';
-$DepartmentResult = DB_query("SELECT departmentid, description FROM departments ORDER BY description");
-while ($DepartmentRow = DB_fetch_array($DepartmentResult)) {
-	echo '<option value="' . $DepartmentRow['departmentid'] . '"' .
-		(isset($_POST['DepartmentID']) and $_POST['DepartmentID'] == $DepartmentRow['departmentid'] ? ' selected' : '') . '>' .
-		htmlspecialchars($DepartmentRow['description'], ENT_QUOTES, 'UTF-8') . '</option>';
-}
-echo '</select>
-		</field>';
+echo FieldToSelectOneDepartment(
+	'DepartmentID', $_POST['DepartmentID'] ?? null, __('Department'), Required: false,
+	Options: array('Placeholder' => __('All Departments'))
+);
 
 echo '<field>
 			<label for="PeriodYear">' . __('Review Period Starts on Year') . ':</label>
