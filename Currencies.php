@@ -99,68 +99,68 @@ if (isset($_POST['submit'])) {
 		$_POST['ExchangeRate'] = 1;
 	}
 
-	if (isset($SelectedCurrency) AND $InputError != 1) {
-		/*Get the previous exchange rate. We will need it later to adjust bank account balances */
-		$SQLOldRate = "SELECT rate
-				FROM currencies
-				WHERE currabrev = '" . $SelectedCurrency . "'";
-		$ResultOldRate = DB_query($SQLOldRate);
-		$MyRow = DB_fetch_row($ResultOldRate);
-		$OldRate = $MyRow[0];
-
-		/*SelectedCurrency could also exist if submit had not been clicked this code would not run in this case cos submit is false of course  see the delete code below*/
-		$SQL = "UPDATE currencies SET	country='". $_POST['Country']. "',
-										hundredsname='" . $_POST['HundredsName'] . "',
-										decimalplaces='" . filter_number_format($_POST['DecimalPlaces']) . "',
-										rate='" .filter_number_format($_POST['ExchangeRate']) . "',
-										webcart='" .$_POST['webcart'] . "'
+	if ($InputError != 1) {
+		if (isset($SelectedCurrency)) {
+			/*Get the previous exchange rate. We will need it later to adjust bank account balances */
+			$SQLOldRate = "SELECT rate
+					FROM currencies
 					WHERE currabrev = '" . $SelectedCurrency . "'";
-		$Msg = __('The currency definition record has been updated');
-		$NewRate = $_POST['ExchangeRate'];
+			$ResultOldRate = DB_query($SQLOldRate);
+			$MyRow = DB_fetch_row($ResultOldRate);
+			$OldRate = $MyRow[0];
 
-	} elseif ($InputError != 1) {
+			/*SelectedCurrency could also exist if submit had not been clicked this code would not run in this case cos submit is false of course  see the delete code below*/
+			$SQL = "UPDATE currencies SET	country='". $_POST['Country']. "',
+											hundredsname='" . $_POST['HundredsName'] . "',
+											decimalplaces='" . filter_number_format($_POST['DecimalPlaces']) . "',
+											rate='" .filter_number_format($_POST['ExchangeRate']) . "',
+											webcart='" .$_POST['webcart'] . "'
+						WHERE currabrev = '" . $SelectedCurrency . "'";
+			$Msg = __('The currency definition record has been updated');
+			$NewRate = $_POST['ExchangeRate'];
 
-	/*Selected currencies is null cos no item selected on first time round so must be adding a record must be submitting new entries in the new payment terms form */
-		$SQL = "INSERT INTO currencies (
-						currency,
-						currabrev,
-						country,
-						hundredsname,
-						decimalplaces,
-						rate,
-						webcart
-					) VALUES ('" .
-						$CurrencyName[$_POST['Abbreviation']] . "', '" .
-						$_POST['Abbreviation'] . "', '" .
-						$_POST['Country'] . "', '" .
-						$_POST['HundredsName'] .  "', '" .
-						filter_number_format($_POST['DecimalPlaces']) . "', '" .
-						filter_number_format($_POST['ExchangeRate']) . "', '" .
-						$_POST['webcart'] . "')";
-		$Msg = __('The currency definition record has been added');
-	}
-	//run the SQL from either of the above possibilites
+		} else {
 
-	DB_Txn_Begin();
+			/*Selected currencies is null cos no item selected on first time round so must be adding a record must be submitting new entries in the new payment terms form */
+			$SQL = "INSERT INTO currencies (
+							currency,
+							currabrev,
+							country,
+							hundredsname,
+							decimalplaces,
+							rate,
+							webcart
+						) VALUES ('" .
+							$CurrencyName[$_POST['Abbreviation']] . "', '" .
+							$_POST['Abbreviation'] . "', '" .
+							$_POST['Country'] . "', '" .
+							$_POST['HundredsName'] .  "', '" .
+							filter_number_format($_POST['DecimalPlaces']) . "', '" .
+							filter_number_format($_POST['ExchangeRate']) . "', '" .
+							$_POST['webcart'] . "')";
+			$Msg = __('The currency definition record has been added');
+		}
+		//run the SQL from either of the above possibilites
 
-	$Result = DB_query($SQL);
-	if ($InputError!= 1) {
+		DB_Txn_Begin();
+
+		$Result = DB_query($SQL);
 		prnMsg( $Msg,'success');
-	}
 
-	if (isset($SelectedCurrency) AND $InputError != 1) {
-		AdjustBankAccountsDueToCurrencyExchangeRate($SelectedCurrency, $OldRate, $NewRate);
-	}
-	
-	DB_Txn_Commit();
+		if (isset($SelectedCurrency)) {
+			AdjustBankAccountsDueToCurrencyExchangeRate($SelectedCurrency, $OldRate, $NewRate);
+		}
 
-	unset($SelectedCurrency);
-	unset($_POST['Country']);
-	unset($_POST['HundredsName']);
-	unset($_POST['DecimalPlaces']);
-	unset($_POST['ExchangeRate']);
-	unset($_POST['Abbreviation']);
-	unset($_POST['webcart']);
+		DB_Txn_Commit();
+
+		unset($SelectedCurrency);
+		unset($_POST['Country']);
+		unset($_POST['HundredsName']);
+		unset($_POST['DecimalPlaces']);
+		unset($_POST['ExchangeRate']);
+		unset($_POST['Abbreviation']);
+		unset($_POST['webcart']);
+	}
 
 } elseif (isset($_GET['delete'])) {
 //the link to delete a selected record was clicked instead of the submit button

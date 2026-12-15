@@ -121,21 +121,26 @@ if (isset($_POST['submit'])) {
 } elseif (isset($_GET['delete'])) {
 //the link to delete a selected record was clicked instead of the submit button
 
-// PREVENT DELETES IF DEPENDENT RECORDS IN 'fixedassets'
-
-	$SQL= "SELECT COUNT(*) FROM fixedassets WHERE fixedassets.assetcategoryid='" . $SelectedCategory . "'";
-	$Result = DB_query($SQL);
-	$MyRow = DB_fetch_row($Result);
-	if ($MyRow[0]>0) {
-		prnMsg(__('Cannot delete this fixed asset category because fixed assets have been created using this category') .
-			'<br /> ' . __('There are') . ' ' . $MyRow[0] . ' ' . __('fixed assets referring to this category code'),'warn');
-
+	if (!isset($SelectedCategory) or trim($SelectedCategory) === '') {
+		prnMsg(__('A fixed asset category must be selected for deletion'), 'error');
+		unset($SelectedCategory);
 	} else {
-		$SQL="DELETE FROM fixedassetcategories WHERE categoryid='" . $SelectedCategory . "'";
+		// PREVENT DELETES IF DEPENDENT RECORDS IN 'fixedassets'
+
+		$SQL= "SELECT COUNT(*) FROM fixedassets WHERE fixedassets.assetcategoryid='" . $SelectedCategory . "'";
 		$Result = DB_query($SQL);
-		prnMsg(__('The fixed asset category') . ' ' . $SelectedCategory . ' ' . __('has been deleted'),'success');
-		unset ($SelectedCategory);
-	} //end if stock category used in debtor transactions
+		$MyRow = DB_fetch_row($Result);
+		if ($MyRow[0]>0) {
+			prnMsg(__('Cannot delete this fixed asset category because fixed assets have been created using this category') .
+				'<br /> ' . __('There are') . ' ' . $MyRow[0] . ' ' . __('fixed assets referring to this category code'),'warn');
+
+		} else {
+			$SQL="DELETE FROM fixedassetcategories WHERE categoryid='" . $SelectedCategory . "'";
+			$Result = DB_query($SQL);
+			prnMsg(__('The fixed asset category') . ' ' . $SelectedCategory . ' ' . __('has been deleted'),'success');
+			unset ($SelectedCategory);
+		} //end if stock category used in debtor transactions
+	}
 }
 
 if (!isset($SelectedCategory) or isset($_POST['submit'])) {

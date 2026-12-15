@@ -545,6 +545,48 @@ function FieldToSelectOneEmployee(
 }
 
 /**
+ * Creates an employment type dropdown. IncludeAll adds a search option;
+ * IncludeIntern retains the additional option used by employee entry.
+ */
+function FieldToSelectOneEmploymentType(
+	string $VariableName,
+	?string $SelectedValue,
+	string $Label = '',
+	string $HelpText = '',
+	string $Filter = '',
+	int|string|null $TabIndex = '',
+	bool $Required = true,
+	bool $AutoFocus = false,
+	bool $IncludeAll = false,
+	bool $IncludeIntern = false
+): string {
+	$VariableName = htmlspecialchars($VariableName, ENT_QUOTES, 'UTF-8');
+	$HTML = '<field>
+		<label for="' . $VariableName . '">' . $Label . ':</label>
+		<select' . AddAttributesToField($TabIndex, $Required, $AutoFocus) .
+		'name="' . $VariableName . '" id="' . $VariableName . '">';
+
+	if ($IncludeAll) {
+		$HTML .= '<option value="">' . __('All') . '</option>';
+	}
+
+	$EmploymentTypes = array('Full-Time', 'Part-Time', 'Contract', 'Temporary');
+	if ($IncludeIntern) {
+		$EmploymentTypes[] = 'Intern';
+	}
+	foreach ($EmploymentTypes as $EmploymentType) {
+		$Selected = $SelectedValue === $EmploymentType ? ' selected="selected"' : '';
+		$HTML .= '<option value="' . $EmploymentType . '"' . $Selected . '>' . __($EmploymentType) . '</option>';
+	}
+	$HTML .= '</select>';
+	if ($HelpText != '') {
+		$HTML .= '<fieldhelp>' . $HelpText . '</fieldhelp>';
+	}
+	$HTML .= '</field>';
+	return $HTML;
+}
+
+/**
  * Creates a dropdown for selecting a location.
  *
  * @param string $VariableName
@@ -1136,6 +1178,8 @@ function FieldToSelectOneEmail(
  * @param int|string|null $TabIndex
  * @param bool $Required
  * @param bool $AutoFocus
+ * @param string $Pattern
+ * @param string $InputMode
  * @return string Generated HTML field
  */
 function FieldToSelectOneNumber(
@@ -1148,14 +1192,19 @@ function FieldToSelectOneNumber(
 	string $Filter = '',
 	int|string|null $TabIndex = '',
 	bool $Required = true,
-	bool $AutoFocus = false
+	bool $AutoFocus = false,
+	string $Pattern = '-?[0-9]*\.?[0-9]*',
+	string $InputMode = ''
 ): string {
 
 	$HTML = '<field>
 				<label for="' . $VariableName . '">' . $Label . ':</label>
-				<input type="text" class="number" pattern="-?[0-9]*\.?[0-9]*"';
+				<input type="text" class="number" pattern="' . htmlspecialchars($Pattern, ENT_QUOTES, 'UTF-8') . '"';
+	if ($InputMode != '') {
+		$HTML .= ' inputmode="' . htmlspecialchars($InputMode, ENT_QUOTES, 'UTF-8') . '"';
+	}
 	$HTML .= AddAttributesToField($TabIndex, $Required, $AutoFocus);
-	$HTML .= '" name="' . $VariableName . '" size="' . $Size . '" maxlength="' . $MaxLength . '" value="' . $SelectedValue . '" />';
+	$HTML .= 'name="' . $VariableName . '" size="' . $Size . '" maxlength="' . $MaxLength . '" value="' . $SelectedValue . '" />';
 	if ($HelpText != '') {
 	    $HTML .= '<fieldhelp>' . $HelpText . '</fieldhelp>';
 	}

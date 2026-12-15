@@ -15,9 +15,9 @@ if (isset($_POST['SelectedUser'])) {
 	$SelectedUser = '';
 }
 
-if (isset($_POST['SelectedLocation'])) {
+if (isset($_POST['SelectedLocation']) and trim($_POST['SelectedLocation']) !== '') {
 	$SelectedLocation = mb_strtoupper($_POST['SelectedLocation']);
-} elseif (isset($_GET['SelectedLocation'])) {
+} elseif (isset($_GET['SelectedLocation']) and trim($_GET['SelectedLocation']) !== '') {
 	$SelectedLocation = mb_strtoupper($_GET['SelectedLocation']);
 }
 
@@ -27,7 +27,7 @@ if (isset($_POST['Cancel'])) {
 }
 
 if (isset($_POST['Process'])) {
-	if ($_POST['SelectedLocation'] == '') {
+	if (!isset($_POST['SelectedLocation']) or trim($_POST['SelectedLocation']) === '') {
 		prnMsg(__('You have not selected any Location'), 'error');
 		echo '<br />';
 		unset($SelectedLocation);
@@ -39,7 +39,14 @@ if (isset($_POST['submit'])) {
 
 	$InputError = 0;
 
-	if ($_POST['SelectedUser'] == '') {
+	if (!isset($SelectedLocation) or !isset($_POST['SelectedLocation'])
+		or trim($_POST['SelectedLocation']) === '') {
+		$InputError = 1;
+		prnMsg(__('You have not selected any Location'), 'error');
+		echo '<br />';
+	}
+
+	if (!isset($SelectedUser) or !isset($_POST['SelectedUser']) or trim($_POST['SelectedUser']) === '') {
 		$InputError = 1;
 		prnMsg(__('You have not selected an user to be authorised to use this Location'), 'error');
 		echo '<br />';
@@ -78,7 +85,15 @@ if (isset($_POST['submit'])) {
 			unset($_POST['SelectedUser']);
 		}
 	}
-} elseif (isset($_GET['delete'])) {
+} elseif ((isset($_GET['delete']) or isset($_GET['ToggleUpdate']))
+		and (!isset($SelectedLocation) or trim($SelectedLocation) === '')) {
+	prnMsg(__('You have not selected any Location'), 'error');
+	unset($_GET['delete'], $_GET['ToggleUpdate']);
+} elseif ((isset($_GET['delete']) or isset($_GET['ToggleUpdate']))
+		and (!isset($SelectedUser) or trim($SelectedUser) === '')) {
+	prnMsg(__('You have not selected any User'), 'error');
+	unset($_GET['delete'], $_GET['ToggleUpdate']);
+} elseif (isset($_GET['delete']) and isset($SelectedLocation) and isset($SelectedUser)) {
 	$SQL = "DELETE FROM locationusers
 		WHERE loccode='" . $SelectedLocation . "'
 		AND userid='" . $SelectedUser . "'";
@@ -87,7 +102,7 @@ if (isset($_POST['submit'])) {
 	$Result = DB_query($SQL, $ErrMsg);
 	prnMsg(__('User') . ' ' . $SelectedUser . ' ' . __('has had their authority to use the') . ' ' . $SelectedLocation . ' ' . __('location removed'), 'success');
 	unset($_GET['delete']);
-} elseif (isset($_GET['ToggleUpdate'])) {
+} elseif (isset($_GET['ToggleUpdate']) and isset($SelectedLocation) and isset($SelectedUser)) {
 	$SQL = "UPDATE locationusers
 			SET canupd='" . $_GET['ToggleUpdate'] . "'
 			WHERE loccode='" . $SelectedLocation . "'
@@ -146,7 +161,7 @@ if (!isset($SelectedLocation)) {
 }
 
 //end of ifs and buts!
-if (isset($_POST['process']) or isset($SelectedLocation)) {
+if (isset($SelectedLocation)) {
 	$SQLName = "SELECT locationname
 			FROM locations
 			WHERE loccode='" . $SelectedLocation . "'";

@@ -78,7 +78,7 @@ function Is_date($DateEntry) {
 		return 0;
 	}
 
-	if (is_long((int)$DateArray[0]) AND is_long((int)$DateArray[1]) AND is_long((int)$DateArray[2])) {
+	if (is_int((int)$DateArray[0]) AND is_int((int)$DateArray[1]) AND is_int((int)$DateArray[2])) {
 
 		if (($_SESSION['DefaultDateFormat'] == 'd/m/Y') OR ($_SESSION['DefaultDateFormat'] == 'd.m.Y')) {
 			if (checkdate((int)$DateArray[1], (int)$DateArray[0], (int)$DateArray[2])) {
@@ -721,7 +721,7 @@ function Format_Date($DateEntry) {
 		return 0;
 	}
 
-	if (is_long((int)$DateArray[0]) AND is_long((int)$DateArray[1]) AND is_long((int)$DateArray[2])) {
+	if (is_int((int)$DateArray[0]) AND is_int((int)$DateArray[1]) AND is_int((int)$DateArray[2])) {
 		if ($_SESSION['DefaultDateFormat'] == 'd/m/Y'){
 			if (checkdate((int)$DateArray[1], (int)$DateArray[0], (int)$DateArray[2])){
 				return $DateArray[0] . '/' . $DateArray[1] . '/' . $DateArray[2];

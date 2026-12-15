@@ -25,7 +25,7 @@ You can download a snapshot of the active development branch [from GitHub](https
 
 ## Requirements
 - Web server (webERP has been tested on Apache, Nginx, Lighthttpd, and Hiawatha).
-- PHP version 8.1 and above (the latest supported release is recommended).
+- PHP version 8.2 and above (the latest supported release is recommended).
 - Either MySQL version 5.7.5+ or MariaDB version 5.8+ (if MariaDb, v10 is recommended but v10-specific features are not used).
 - Web browser with HTML5 compatibility.
 

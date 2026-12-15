@@ -2,9 +2,7 @@
 
 require(__DIR__ . '/includes/session.php');
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 if (isset($_GET['WO'])) {
 	$WO = filter_number_format($_GET['WO']);
@@ -118,12 +116,9 @@ if (isset($WO) && isset($StockId) && $WO != '') {
 				</html>';
 
 		// Output to PDF using Dompdf
-		$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-		$DomPDF->loadHtml($HTML);
-		$DomPDF->setPaper($_SESSION['PageSize'], 'portrait');
-		$DomPDF->render();
+		$PDFContent = CreateNewDomPDF($HTML, 'portrait');
 		$filename = 'WO-' . $WO . '-' . $StockId . '-' . date('Y-m-d') . '.pdf';
-		$PDFContent = $DomPDF->output();
+
 		SendPDFToBrowser($PDFContent, $filename);
 	} else {
 		$Title = __('WO Item production Slip');

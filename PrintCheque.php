@@ -4,9 +4,7 @@
 include(__DIR__ . '/includes/DefinePaymentClass.php');
 require(__DIR__ . '/includes/session.php');
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 if (isset($_GET['identifier'])){
 	$identifier = $_GET['identifier'];
@@ -112,13 +110,10 @@ $HTML = '
 ';
 
 // DomPDF options and generation
-$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-$DomPDF->loadHtml($HTML);
-$DomPDF->setPaper($_SESSION['PageSize'], 'portrait');
-$DomPDF->render();
+$PDFContent = CreateNewDomPDF($HTML, 'portrait');
 
 $FileName = $_SESSION['DatabaseName'] . '_Cheque_' . date('Y-m-d') . '_ChequeNum_' . $_GET['ChequeNum'] . '.pdf';
-$PDFContent = $DomPDF->output();
+
 SendPDFToBrowser($PDFContent, $FileName);
 
 exit;

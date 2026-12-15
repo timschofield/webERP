@@ -2,9 +2,7 @@
 require (__DIR__ . '/includes/session.php');
 require (__DIR__ . '/includes/StockFunctions.php');
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 if (isset($_POST['PrintPDF'])) {
 
@@ -148,15 +146,11 @@ if (isset($_POST['PrintPDF'])) {
 	$HTML .= '</body></html>';
 
 	// Generate PDF using Dompdf
-	$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-	$DomPDF->loadHtml($HTML);
-	$DomPDF->setPaper($_SESSION['PageSize'], 'portrait');
-	$DomPDF->render();
+	$PDFContent = CreateNewDomPDF($HTML, 'portrait');
 
 	$FileName = $_SESSION['DatabaseName'] . '_Stock_Count_Sheets_' . date('Y-m-d') . '.pdf';
 
 	// Output PDF inline in browser
-	$PDFContent = $DomPDF->output();
 	SendPDFToBrowser($PDFContent, $FileName);
 
 } else { /*The option to print PDF was not hit */

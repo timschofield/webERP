@@ -5,9 +5,7 @@ require(__DIR__ . '/includes/session.php');
 // Include DomPDF
 require_once(__DIR__ . '/vendor/autoload.php'); // Make sure DomPDF is installed via composer
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 use BarcodePack\code128;
 
 if (isset($_POST['EffectiveDate'])) {
@@ -251,16 +249,13 @@ if (isset($_POST['PrintLabels']) && $NoOfLabels > 0) {
 	</body>
 	</html>';
 
-	$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-	$DomPDF->loadHtml($HTML);
-	$DomPDF->setPaper($_SESSION['PageSize'], 'landscape');
-	$DomPDF->render();
+	$PDFContent = CreateNewDomPDF($HTML);
 
 	$FileName = $_SESSION['DatabaseName'] . '_' . __('Price_Labels') . '_' . date('Y-m-d') . '.pdf';
 	// Output the PDF inline to the browser
 	header('Content-Type: application/pdf');
 	header('Content-Disposition: inline; filename="' . $FileName . '"');
-	echo $DomPDF->output();
+	echo $PDFContent;
 	exit();
 
 } else { /*The option to print PDF was not hit */

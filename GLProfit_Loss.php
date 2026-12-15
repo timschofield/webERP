@@ -19,9 +19,7 @@ if (!isset($IsIncluded)) {// Runs normally if this script is NOT included in ano
 	require(__DIR__ . '/includes/session.php');
 }
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 $Title = __('Profit and Loss');
 $Title2 = __('Statement of Comprehensive Income'); // Name as IAS.
@@ -108,9 +106,9 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 	$GrpPrdActual = array(0);
 	$GrpPrdLY = array(0);
 	$GrpPrdBudget = array(0);
-	$TotalIncome = 0;
-	$TotalBudgetIncome = 0;
-	$TotalLYIncome = 0;
+	$TotalIncomeActual = 0;
+	$TotalIncomeBudget = 0;
+	$TotalIncomeLY = 0;
 
 	$PeriodProfitLossActual = 0;
 	$PeriodProfitLossBudget = 0;
@@ -268,9 +266,6 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 							<td>&nbsp;</td>
 							<td class="number">' . locale_number_format(-$SectionPrdLY, $_SESSION['CompanyRecord']['decimalplaces']) . '</td>
 						</tr>';
-					$TotalIncomeActual = - $SectionPrdActual;
-					$TotalIncomeBudget = - $SectionPrdBudget;
-					$TotalIncomeLY = - $SectionPrdLY;
 				}
 				else {
 					$HTML .= '<tr class="total_row">
@@ -392,6 +387,11 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 		$AccountPeriodActual = isset($ThisYearActuals[$MyRow['accountcode']]) ? $ThisYearActuals[$MyRow['accountcode']] : 0;
 		$AccountPeriodBudget = $PeriodBudgetRow['periodbudget'];
 		$AccountPeriodLY = isset($LastYearActuals[$MyRow['accountcode']]) ? $LastYearActuals[$MyRow['accountcode']] : 0;
+		if ($Section == 1) {
+			$TotalIncomeActual -= $AccountPeriodActual;
+			$TotalIncomeBudget -= $AccountPeriodBudget;
+			$TotalIncomeLY -= $AccountPeriodLY;
+		}
 		$PeriodProfitLossActual += $AccountPeriodActual;
 		$PeriodProfitLossBudget += $AccountPeriodBudget;
 		$PeriodProfitLossLY += $AccountPeriodLY;
@@ -524,18 +524,13 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 	$HTML .= '</table>';
 	if (isset($_POST['PrintPDF'])) {
 		$HTML .= '</body></html>';
-		$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-		$DomPDF->loadHtml($HTML);
-
-		// (Optional) Setup the paper size and orientation
-		$DomPDF->setPaper($_SESSION['PageSize'], 'portrait');
 
 		// Render the HTML as PDF
-		$DomPDF->render();
+		$PDFContent = CreateNewDomPDF($HTML, 'portrait');
 
 		// Output the generated PDF to Browser
-		$PDFContent = $DomPDF->output();
-		SendPDFToBrowser($PDFContent, $_SESSION['DatabaseName'] . '_Profit_Loss_' . date('Y-m-d') . '.pdf');
+		$FileName = $_SESSION['DatabaseName'] . '_Profit_Loss_' . date('Y-m-d') . '.pdf';
+		SendPDFToBrowser($PDFContent, $FileName);
 	}
 	else {
 		$Title = __('General Ledger Profit and Loss');
@@ -552,6 +547,7 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 		'<input name="PeriodFrom" type="hidden" value="' . $_POST['PeriodFrom'] . '" />', '<input name="PeriodTo" type="hidden" value="' . $_POST['PeriodTo'] . '" />', '<div class="centre">
 			<input type="submit" name="close" value="' . __('Close') . '" onclick="window.close()" />
 		</div>' . '</form>';
+		include(__DIR__ . '/includes/footer.php');
 	}
 
 } else {

@@ -186,7 +186,7 @@ TO BE DOCUMENTED...
   code from PHPUnit and co. to be available on disk
 * Please use camelCase convention for test code, ie. `$variable` instead of `$Variable`
 * Please use phpdoc convention for test code comments
-* Please add as much type-hinting as possible. Tests are not meant to be run on php versions less than 8.1
+* Please add as much type-hinting as possible. Tests are not meant to be run on php versions less than 8.2
 * get acquainted with PHPUnit's concept of a `dataProvider` if you want to run a test multiple times with different
   parameters
 

@@ -2,9 +2,7 @@
 
 require(__DIR__ . '/includes/session.php');
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 if (isset($_POST['PrintPDF']) or isset($_POST['Spreadsheet']) or isset($_POST['View'])){
 
@@ -36,6 +34,7 @@ if (isset($_POST['PrintPDF']) or isset($_POST['Spreadsheet']) or isset($_POST['V
 				HAVING SUM(locstock.quantity)!=0
 				AND stockmaster.categoryid IN ('". implode("','",$_POST['Categories'])."')
 				ORDER BY stockcategory.categorydescription,
+					stockmaster.categoryid,
 					stockmaster.stockid";
 	} else {
 		$SQL = "SELECT stockmaster.categoryid,
@@ -57,6 +56,7 @@ if (isset($_POST['PrintPDF']) or isset($_POST['Spreadsheet']) or isset($_POST['V
 				AND stockmaster.categoryid IN ('". implode("','",$_POST['Categories'])."')
 				AND locstock.loccode = '" . $_POST['Location'] . "'
 				ORDER BY stockcategory.categorydescription,
+					stockmaster.categoryid,
 					stockmaster.stockid";
 	}
 	$ErrMsg =  __('The inventory valuation could not be retrieved');
@@ -149,8 +149,6 @@ if (isset($_POST['PrintPDF']) or isset($_POST['Spreadsheet']) or isset($_POST['V
 								<td class="number">' . $DisplayCatTotQty . '</td>
 								<td></td>';
 
-					$CatTot_Qty = 0;
-					$CatTot_Val = 0;
 					$HTML .= '<td></td>
 								<td class="number">' . $DisplayCatTotVal . '</td>
 							</tr>';
@@ -160,8 +158,8 @@ if (isset($_POST['PrintPDF']) or isset($_POST['Spreadsheet']) or isset($_POST['V
 							<td class="number">' . $DisplayCatTotVal . '</td>
 							</tr>';
 				}
-
-
+				$CatTot_Qty = 0;
+				$CatTot_Val = 0;
 			}
 			if ($_POST['DetailedReport']=='Yes'){
 				$HTML .= '<tr>
@@ -239,18 +237,12 @@ if (isset($_POST['PrintPDF']) or isset($_POST['Spreadsheet']) or isset($_POST['V
 		</html>';
 
 	if (isset($_POST['PrintPDF'])) {
-		$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-		$DomPDF->loadHtml($HTML);
-
-		// (Optional) Setup the paper size and orientation
-		$DomPDF->setPaper($_SESSION['PageSize'], 'landscape');
-
 		// Render the HTML as PDF
-		$DomPDF->render();
+		$PDFContent = CreateNewDomPDF($HTML);
 
 		// Output the generated PDF to Browser
-		$PDFContent = $DomPDF->output();
-		SendPDFToBrowser($PDFContent, $_SESSION['DatabaseName'] . '_InventoryValuation_' . date('Y-m-d') . '.pdf');
+		$FileName = $_SESSION['DatabaseName'] . '_InventoryValuation_' . date('Y-m-d') . '.pdf';
+		SendPDFToBrowser($PDFContent, $FileName);
 	} elseif (isset($_POST['Spreadsheet'])) {
 		header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 

@@ -1,9 +1,7 @@
 <?php
 require (__DIR__ . '/includes/session.php');
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 use Dompdf\Options;
 
 $Title = __('Stock Location Transfer Docket Error');
@@ -89,17 +87,11 @@ $HTML .= '<h2>' . __('Inventory Location Transfer BOL') . ' #' . htmlspecialchar
 	// Generate PDF using DomPDF
 	// Setup DomPDF
 	$FileName = $_SESSION['DatabaseName'] . '_StockLocTransfer_' . date('Y-m-d H-m-s') . '.pdf';
-	$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-	$DomPDF->loadHtml($HTML);
-
-	// (Optional) Setup the paper size and orientation
-	$DomPDF->setPaper($_SESSION['PageSize'], 'landscape');
 
 	// Render the HTML as PDF
-	$DomPDF->render();
+	$PDFContent = CreateNewDomPDF($HTML, 'portrait');
 
 	// Output the generated PDF to Browser
-	$PDFContent = $DomPDF->output();
 	SendPDFToBrowser($PDFContent, $FileName);
 
 } else {

@@ -55,9 +55,25 @@ if (isset($_POST['submit'])) {
 		</p>';
 	/* actions to take once the user has clicked the submit button
 	ie the page has called itself with some user input */
-	if ($_POST['Amount'] == 0) {
+	$AssignmentAmount = isset($_POST['Amount']) && is_scalar($_POST['Amount'])
+		? filter_number_format($_POST['Amount']) : '';
+	if (!is_numeric($AssignmentAmount)) {
+		$InputError = 1;
+		prnMsg(__('The Amount must be a number'), 'error');
+		if (!isset($_POST['Amount']) || !is_scalar($_POST['Amount'])) {
+			$_POST['Amount'] = '';
+		}
+	} elseif ($AssignmentAmount == 0) {
 		$InputError = 1;
 		prnMsg('<br />' . __('The Amount must be input'), 'error');
+	}
+	if (is_numeric($AssignmentAmount)) {
+		$_POST['Amount'] = $AssignmentAmount;
+	}
+	$CurrentAmount = isset($_POST['CurrentAmount']) ? $_POST['CurrentAmount'] : '';
+	if (!is_numeric($CurrentAmount)) {
+		$InputError = 1;
+		prnMsg(__('The current balance must be a number'), 'error');
 	}
 	$SQLLimit = "SELECT pctabs.tablimit,
 						pctabs.currency,
@@ -68,19 +84,19 @@ if (isset($_POST['submit'])) {
 						AND pctabs.tabcode='" . $SelectedTabs . "'";
 	$ResultLimit = DB_query($SQLLimit);
 	$Limit = DB_fetch_array($ResultLimit);
-	if (($_POST['CurrentAmount']) > $Limit['tablimit']){
+	if (is_numeric($CurrentAmount) and $CurrentAmount > $Limit['tablimit']){
 		$InputError = 1;
 		prnMsg(__('Cash NOT assigned because PC tab current balance is over its cash limit of') . ' ' . locale_number_format($Limit['tablimit'], $Limit['decimalplaces']) . ' ' . $Limit['currency'], 'error');
 		prnMsg(__('Report expenses before being allowed to assign more cash or ask the administrator to increase the limit'), 'error');
 	}
-	if ($InputError !=1 and (($_POST['CurrentAmount'] + $_POST['Amount']) > $Limit['tablimit'])) {
+	if ($InputError != 1 and (($CurrentAmount + $AssignmentAmount) > $Limit['tablimit'])) {
 		prnMsg(__('Cash assigned but PC tab current balance is over its cash limit of') . ' ' . locale_number_format($Limit['tablimit'], $Limit['decimalplaces']) . ' ' . $Limit['currency'], 'warning');
 		prnMsg(__('Report expenses before being allowed to assign more cash or ask the administrator to increase the limit'), 'warning');
 	}
 	if ($InputError != 1 and isset($SelectedIndex)) {
 		$SQL = "UPDATE pcashdetails
 				SET date = '" . FormatDateForSQL($_POST['Date']) . "',
-					amount = '" . filter_number_format($_POST['Amount']) . "',
+					amount = '" . $AssignmentAmount . "',
 					authorized = '1000-01-01',
 					notes = '" . $_POST['Notes'] . "'
 				WHERE counterindex = '" . $SelectedIndex . "'";
@@ -101,7 +117,7 @@ if (isset($_POST['submit'])) {
 					'" . $_POST['SelectedTabs'] . "',
 					'" . FormatDateForSQL($_POST['Date']) . "',
 					'ASSIGNCASH',
-					'" . filter_number_format($_POST['Amount']) . "',
+					'" . $AssignmentAmount . "',
 					'1000-01-01',
 					'0',
 					NULL,
@@ -366,9 +382,12 @@ if (isset($_POST['Process']) or isset($SelectedTabs)) {
 		if (!isset($_POST['Amount'])) {
 			$_POST['Amount'] = 0;
 		}
+		$DisplayAmount = is_numeric($_POST['Amount'])
+			? locale_number_format($_POST['Amount'], $CurrDecimalPlaces)
+			: htmlspecialchars($_POST['Amount'], ENT_QUOTES, 'UTF-8');
 		echo '<field>
 				<label for="Amount">', __('Amount'), ':</label>
-				<input type="text" class="number" name="Amount" size="12" required="required" maxlength="11" value="', locale_number_format($_POST['Amount'], $CurrDecimalPlaces), '" />
+				<input type="text" class="number" name="Amount" size="12" required="required" maxlength="11" value="', $DisplayAmount, '" />
 			</field>';
 		if (!isset($_POST['Notes'])) {
 			$_POST['Notes'] = '';

@@ -46,15 +46,12 @@ if ($_SESSION['Items'.$identifier]->ItemsOrdered == 0) {
 
 $EarliestDispatch = CalcEarliestDispatchDate();
 
+$OldFreightCost = null;
+
 if (isset($_POST['ProcessOrder']) OR isset($_POST['MakeRecurringOrder'])) {
 
 	/*need to check for input errors in any case before order processed */
 	$_POST['Update']='Yes rerun the validation checks';//no need for gettext!
-
-	/*store the old freight cost before it is recalculated to ensure that there has been no change - test for change after freight recalculated and get user to re-confirm if changed */
-
-	$OldFreightCost = round($_POST['FreightCost'],2);
-
 }
 
 if (isset($_POST['Update'])
@@ -73,9 +70,12 @@ if (isset($_POST['Update'])
 //	if (mb_strpos($_POST['BrAdd1'],__('Box'))>0) {
 //		prnMsg(__('You have entered the word') . ' "' . __('Box') . '" ' . __('in the street address') . '. ' . __('Items cannot be delivered to') . ' ' .__('box') . ' ' . __('addresses'),'warn');
 //	}
-	if (!is_numeric($_POST['FreightCost'])) {
+	if (!is_numeric($_POST['FreightCost'] ?? null)) {
 		$InputErrors =1;
 		prnMsg( __('The freight cost entered is expected to be numeric'),'error');
+	} else {
+		/*store the old freight cost before it is recalculated to ensure that there has been no change - test for change after freight recalculated and get user to re-confirm if changed */
+		$OldFreightCost = round((float) $_POST['FreightCost'], 2);
 	}
 	if (isset($_POST['MakeRecurringOrder']) AND $_POST['Quotation']==1) {
 		$InputErrors =1;
@@ -287,11 +287,9 @@ if (isset($_POST['BackToLineDetails']) and $_POST['BackToLineDetails']==__('Modi
 
 }
 
-if (isset($_POST['ProcessOrder'])) {
+if (isset($_POST['ProcessOrder']) and $InputErrors == 0) {
 	/*Default OK_to_PROCESS to 1 change to 0 later if hit a snag */
-	if ($InputErrors ==0) {
-		$OK_to_PROCESS = 1;
-	}
+	$OK_to_PROCESS = 1;
 	if ($_POST['FreightCost'] != $OldFreightCost AND $_SESSION['DoFreightCalc']==true) {
 		$OK_to_PROCESS = 0;
 		prnMsg(__('The freight charge has been updated') . '. ' . __('Please reconfirm that the order and the freight charges are acceptable and then confirm the order again if OK') .' <br /> '. __('The new freight cost is') .' ' . $_POST['FreightCost'] . ' ' . __('and the previously calculated freight cost was') .' '. $OldFreightCost,'warn');
@@ -939,7 +937,7 @@ echo '<field>
 		<select name="Location">';
 
 if ($_SESSION['Items'.$identifier]->Location=='' OR !isset($_SESSION['Items'.$identifier]->Location)) {
-	$_SESSION['Items'.$identifier]->Location = $DefaultStockLocation;
+	$_SESSION['Items'.$identifier]->Location = $_SESSION['UserStockLocation'];
 }
 
 $SQL = "SELECT locations.loccode, locationname

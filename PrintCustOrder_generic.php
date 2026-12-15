@@ -2,9 +2,7 @@
 
 require(__DIR__ . '/includes/session.php');
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 include(__DIR__ . '/includes/SQL_CommonFunctions.php');
 
@@ -320,13 +318,8 @@ if ($ListCount == 0) {
 	exit();
 } else {
 	// Generate PDF using dompdf
-	$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-	$DomPDF->loadHtml($HTML);
-	// (Optional) Setup the paper size and orientation
-	$DomPDF->setPaper($_SESSION['PageSize'], 'landscape');
-
 	// Render the HTML as PDF
-	$DomPDF->render();
+	$PDFContent = CreateNewDomPDF($HTML);
 
 	$SQL = "UPDATE salesorders
 			SET printedpackingslip = 1,
@@ -336,7 +329,8 @@ if ($ListCount == 0) {
 
 	// Output the generated PDF to Browser
 	$FileName = $_SESSION['DatabaseName'] . '_PackingSlip_' . $_GET['TransNo'] . '_' . date('Y-m-d') . '.pdf';
-	$PDFContent = $DomPDF->output();
-	SendPDFToBrowser($PDFContent, $_SESSION['DatabaseName'] . '_PackingSlip_' . $_GET['TransNo'] . '_' . date('Y-m-d') . '.pdf');
+
+	$PDFFileName = $_SESSION['DatabaseName'] . '_PackingSlip_' . $_GET['TransNo'] . '_' . date('Y-m-d') . '.pdf';
+	SendPDFToBrowser($PDFContent, $PDFFileName);
 
 }

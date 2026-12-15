@@ -3,9 +3,7 @@
 require(__DIR__ . '/includes/session.php');
 require_once __DIR__ . '/vendor/autoload.php';
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 include(__DIR__ . '/includes/SQL_CommonFunctions.php');
 
@@ -287,14 +285,11 @@ if ($Disclaimer > '') {
 
 $HTML .= '</body></html>';
 
-$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-$DomPDF->loadHtml($HTML);
-$DomPDF->setPaper($_SESSION['PageSize'], 'portrait');
-$DomPDF->render();
+$PDFContent = CreateNewDomPDF($HTML, 'portrait');
 
 // Output to browser
 $filename = $_SESSION['DatabaseName'] . 'COA' . date('Y-m-d') . '.pdf';
-$PDFContent = $DomPDF->output();
+
 SendPDFToBrowser($PDFContent, $filename);
 
 exit;

@@ -15,6 +15,11 @@ jobs:
                     # @todo run some tests on 'windows-latest' (no need to try testing on macs: those runners are never
                     #       available on the github cloud, at least for free plans)
                     # NB: the order of options is picked to make the github page display nicer (test naming in left col)
+                    - php: '8.6'
+                      dbtype: mariadb
+                      dbversion: 'latest'
+                      operating-system: ubuntu-24.04
+                      dbport: 3306
                     - php: '8.5'
                       dbtype: mysql
                       dbversion: latest

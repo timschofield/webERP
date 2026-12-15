@@ -1,9 +1,7 @@
 <?php
 require (__DIR__ . '/includes/session.php');
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 $GRNNo = $_GET['GRNNo'] ?? '';
 
@@ -94,15 +92,11 @@ if ($NoOfGRNs > 0) {
 	$HTML .= '</body>
 		</html>';
 
-	$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-	$DomPDF->setPaper($_SESSION['PageSize'], 'portrait'); // You may use $PaperSize if dynamically set
-	$DomPDF->loadHtml($HTML);
-	$DomPDF->render();
+	$PDFContent = CreateNewDomPDF($HTML, 'portrait');
 
 	$FileName = $_SESSION['DatabaseName'] . '_QALabel_' . $GRNNo . '_' . date('Y-m-d') . '.pdf';
 
 	// Output the generated PDF to Browser
-	$PDFContent = $DomPDF->output();
 	SendPDFToBrowser($PDFContent, $FileName);
 
 } else {

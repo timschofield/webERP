@@ -2,9 +2,7 @@
 
 require(__DIR__ . '/includes/session.php');
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 
 if (isset($_GET['WO'])) {
 	$SelectedWO = $_GET['WO'];
@@ -158,24 +156,12 @@ if ($NoOfLabels > 0) {
 	if ($MakePDFThenDisplayIt) {
 		// Stream PDF to browser
 		$FileName = $_SESSION['DatabaseName'] . '_FGLabel_WO-'  . $SelectedWO . '_' . date('Y-m-d') . '.pdf';
-		$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-		$DomPDF->loadHtml($HTML);
-
-		// (Optional) Setup the paper size and orientation
-		$DomPDF->setPaper($_SESSION['PageSize'], 'landscape');
-
-		// Render the HTML as PDF
-		$DomPDF->render();
-
-		// Output the generated PDF to Browser
-		$PDFContent = $DomPDF->output();
+		$PDFContent = CreateNewDomPDF($HTML);
 		SendPDFToBrowser($PDFContent, $FileName);
 	} else {
 		$pdfFilename = $_SESSION['DatabaseName'] . '_FGLABEL_WO-' . $SelectedWO . '_' . date('Y-m-d') . '.pdf';
-		$DomPDF->loadHtml($HTML);
-		$DomPDF->setPaper(strtolower($PaperSize), 'portrait');
-		$DomPDF->render();
-		file_put_contents($_SESSION['reports_dir'] . '/' . $pdfFilename, $DomPDF->output());
+		$PDFContent = CreateNewDomPDF($HTML, 'portrait', strtolower($PaperSize));
+		file_put_contents($_SESSION['reports_dir'] . '/' . $pdfFilename, $PDFContent);
 
 		$Success = SendEmailFromWebERP(
 			$_SESSION['CompanyRecord']['email'],

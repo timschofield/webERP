@@ -5,9 +5,7 @@
 require(__DIR__ . '/includes/session.php');
 require_once __DIR__ . '/vendor/autoload.php'; // Make sure DomPDF is installed via composer
 
-use Dompdf\Dompdf;
-
-include(__DIR__ . '/includes/SetDomPDFOptions.php');
+include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
 use Dompdf\Options;
 
 if (isset($_GET['ORD'])) {
@@ -296,28 +294,20 @@ if (isset($NoOfLabels) && $NoOfLabels > 0) {
 		';
 	}
 
-	$DomPDF = new Dompdf($DomPDFOptions); // Pass the options object defined in SetDomPDFOptions.php containing common options
-
-	$DomPDF->loadHtml($HTMLLabels);
-
 	// Optionally set paper size/orientation from $FormDesign
 	$paperSize = isset($FormDesign->PaperSize) ? (string)$FormDesign->PaperSize : 'A4';
 	$orientation = 'portrait';
-	$DomPDF->setPaper($paperSize, $orientation);
-
-	$DomPDF->render();
+	$PDFContent = CreateNewDomPDF($HTMLLabels, $orientation, $paperSize);
 
 	$PDFFileName = $_SESSION['DatabaseName'] . '_FGLABEL_' . $SelectedORD . '_' . date('Y-m-d') . '.pdf';
 
 	if ($MakePDFThenDisplayIt) {
 		// Stream to browser
-		$PDFContent = $DomPDF->output();
 		SendPDFToBrowser($PDFContent, $PDFFileName);
 	} else {
 		// Save to file and email
-		$output = $DomPDF->output();
 		$tmpFile = sys_get_temp_dir() . '/' . $PDFFileName;
-		file_put_contents($tmpFile, $output);
+		file_put_contents($tmpFile, $PDFContent);
 
 		$Success = SendEmailFromWebERP(
 			$_SESSION['CompanyRecord']['email'],
