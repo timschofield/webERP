@@ -387,6 +387,7 @@ function FieldToSelectOneGLAccountGroup(
  * @param int|string|null $TabIndex
  * @param bool $Required
  * @param bool $AutoFocus
+ * @param array $Options ActiveOnly, DisplayCode, Placeholder, PlaceholderValue and SubmitOnChange
  * @return string Generated HTML field
  */
 function FieldToSelectOneDepartment(
@@ -397,12 +398,18 @@ function FieldToSelectOneDepartment(
 	string $Filter = '',
 	int|string|null $TabIndex = '',
 	bool $Required = true,
-	bool $AutoFocus = false
+	bool $AutoFocus = false,
+	array $Options = array()
 ): string {
-	$SQL = "SELECT departmentid,
-				description
-			FROM departments
-			ORDER BY description ASC";
+	$SQL = "SELECT departmentid, description";
+	if (!empty($Options['DisplayCode'])) {
+		$SQL .= ", departmentcode";
+	}
+	$SQL .= " FROM departments";
+	if (!empty($Options['ActiveOnly'])) {
+		$SQL .= " WHERE active = '1'";
+	}
+	$SQL .= !empty($Options['DisplayCode']) ? " ORDER BY departmentcode" : " ORDER BY description ASC";
 
 	$Result = DB_query($SQL);
 
@@ -410,25 +417,104 @@ function FieldToSelectOneDepartment(
 				<label for="' . $VariableName . '">' . $Label . ':</label>
 				<select';
 	$HTML .= AddAttributesToField($TabIndex, $Required, $AutoFocus);
-	$HTML .= 'name="' . $VariableName . '">';
+	$HTML .= 'name="' . $VariableName . '"';
+	if (!empty($Options)) {
+		$HTML .= ' id="' . htmlspecialchars($VariableName, ENT_QUOTES, 'UTF-8') . '"';
+	}
+	if (!empty($Options['SubmitOnChange'])) {
+		$HTML .= ' onchange="this.form.submit()"';
+	}
+	$HTML .= '>';
 
-	if ($Required) {
+	if (isset($Options['Placeholder'])) {
+		$HTML .= '<option value="' . htmlspecialchars((string)($Options['PlaceholderValue'] ?? ''), ENT_QUOTES, 'UTF-8') .
+			'">' . $Options['Placeholder'] . '</option>';
+	} elseif ($Required) {
 		$HTML .= '<option value="">' . __('Not Yet Selected') . '</option>';
 	} elseif (!isset($SelectedValue) OR ($SelectedValue == '')) {
 		$HTML .= '<option selected="selected" value="">' . __('Not Yet Selected') . '</option>';
 	}
 
 	while ($MyRow = DB_fetch_array($Result)) {
+		$Description = $MyRow['description'];
+		if (!empty($Options['DisplayCode'])) {
+			$Description = $MyRow['departmentcode'] . ' - ' . $Description;
+		}
+		if (!empty($Options)) {
+			$Description = htmlspecialchars($Description, ENT_QUOTES, 'UTF-8');
+		}
 		if (isset($SelectedValue) AND ($MyRow['departmentid'] == $SelectedValue)) {
-			$HTML .= '<option selected="selected" value="' . $MyRow['departmentid'] . '">' . $MyRow['description'] . '</option>';
+			$HTML .= '<option selected="selected" value="' . $MyRow['departmentid'] . '">' . $Description . '</option>';
 		}
 		else {
-			$HTML .= '<option value="' . $MyRow['departmentid'] . '">' . $MyRow['description'] . '</option>';
+			$HTML .= '<option value="' . $MyRow['departmentid'] . '">' . $Description . '</option>';
 		}
 	}
 	$HTML .= '</select>';
 	if ($HelpText != '') {
 	    $HTML .= '<fieldhelp>' . $HelpText . '</fieldhelp>';
+	}
+	$HTML .= '</field>';
+	return $HTML;
+}
+
+/**
+ * Creates a position dropdown.
+ *
+ * @param array $Options ActiveOnly, OpenOrFilled, ExcludePositionID, DisplayCode, Placeholder,
+ *                       PlaceholderValue and SubmitOnChange
+ */
+function FieldToSelectOnePosition(
+	string $VariableName,
+	int|string|null $SelectedValue,
+	string $Label = '',
+	string $HelpText = '',
+	string $Filter = '',
+	int|string|null $TabIndex = '',
+	bool $Required = true,
+	bool $AutoFocus = false,
+	array $Options = array()
+): string {
+	$SQL = "SELECT positionid, positiontitle";
+	if (!empty($Options['DisplayCode'])) {
+		$SQL .= ", positioncode";
+	}
+	$SQL .= " FROM hrpositions WHERE 1=1";
+	if (!empty($Options['ActiveOnly'])) {
+		$SQL .= " AND active = '1'";
+	}
+	if (!empty($Options['OpenOrFilled'])) {
+		$SQL .= " AND positionstatus IN ('Open', 'Filled')";
+	}
+	if (!empty($Options['ExcludePositionID'])) {
+		$SQL .= " AND positionid != '" . (int)$Options['ExcludePositionID'] . "'";
+	}
+	$SQL .= !empty($Options['DisplayCode']) ? " ORDER BY positioncode" : " ORDER BY positiontitle";
+	$Result = DB_query($SQL);
+
+	$VariableName = htmlspecialchars($VariableName, ENT_QUOTES, 'UTF-8');
+	$HTML = '<field><label for="' . $VariableName . '">' . $Label . ':</label>
+		<select' . AddAttributesToField($TabIndex, $Required, $AutoFocus) .
+		'name="' . $VariableName . '" id="' . $VariableName . '"';
+	if (!empty($Options['SubmitOnChange'])) {
+		$HTML .= ' onchange="this.form.submit()"';
+	}
+	$HTML .= '><option value="' . htmlspecialchars((string)($Options['PlaceholderValue'] ?? ''), ENT_QUOTES, 'UTF-8') .
+		'">' . ($Options['Placeholder'] ?? __('Select Position')) . '</option>';
+
+	while ($PositionRow = DB_fetch_array($Result)) {
+		$PositionTitle = $PositionRow['positiontitle'];
+		if (!empty($Options['DisplayCode'])) {
+			$PositionTitle = $PositionRow['positioncode'] . ' - ' . $PositionTitle;
+		}
+		$Selected = ($SelectedValue !== null and (string)$SelectedValue === (string)$PositionRow['positionid'])
+			? ' selected="selected"' : '';
+		$HTML .= '<option value="' . (int)$PositionRow['positionid'] . '"' . $Selected . '>' .
+			htmlspecialchars($PositionTitle, ENT_QUOTES, 'UTF-8') . '</option>';
+	}
+	$HTML .= '</select>';
+	if ($HelpText != '') {
+		$HTML .= '<fieldhelp>' . $HelpText . '</fieldhelp>';
 	}
 	$HTML .= '</field>';
 	return $HTML;
@@ -541,6 +627,43 @@ function FieldToSelectOneEmployee(
 	if ($Options['Field'] ?? true) {
 		$HTML .= '</field>';
 	}
+	return $HTML;
+}
+
+/**
+ * Creates an employee status dropdown. IncludeAll adds an empty option.
+ */
+function FieldToSelectOneEmployeeStatus(
+	string $VariableName,
+	?string $SelectedValue,
+	string $Label = '',
+	string $HelpText = '',
+	string $Filter = '',
+	int|string|null $TabIndex = '',
+	bool $Required = true,
+	bool $AutoFocus = false,
+	bool $IncludeAll = false
+): string {
+	$VariableName = htmlspecialchars($VariableName, ENT_QUOTES, 'UTF-8');
+	$HTML = '<field>
+		<label for="' . $VariableName . '">' . $Label . ':</label>
+		<select' . AddAttributesToField($TabIndex, $Required, $AutoFocus) .
+		'name="' . $VariableName . '" id="' . $VariableName . '">';
+
+	if ($IncludeAll) {
+		$Selected = $SelectedValue === '' ? ' selected="selected"' : '';
+		$HTML .= '<option value=""' . $Selected . '>' . __('All') . '</option>';
+	}
+
+	foreach (array('Active', 'Terminated', 'On Leave', 'Suspended') as $EmploymentStatus) {
+		$Selected = $SelectedValue === $EmploymentStatus ? ' selected="selected"' : '';
+		$HTML .= '<option value="' . $EmploymentStatus . '"' . $Selected . '>' . __($EmploymentStatus) . '</option>';
+	}
+	$HTML .= '</select>';
+	if ($HelpText != '') {
+		$HTML .= '<fieldhelp>' . $HelpText . '</fieldhelp>';
+	}
+	$HTML .= '</field>';
 	return $HTML;
 }
 

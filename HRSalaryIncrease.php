@@ -4,6 +4,7 @@
 
 require(__DIR__ . '/includes/session.php');
 require_once(__DIR__ . '/includes/HRPerformanceHelper.php');
+require_once(__DIR__ . '/includes/UIGeneralFunctions.php');
 
 $Title = __('Salary Increase');
 $ViewTopic = 'HumanResources';
@@ -127,25 +128,12 @@ echo '<form method="post" action="' . htmlspecialchars($_SERVER['PHP_SELF'], ENT
 		<field>
 			<label for="ChangeReason">' . __('Change Reason') . ':</label>
 			<input type="text" name="ChangeReason" size="50" value="' . __('Annual Salary Increase') . '" required="required" />
-		</field>
-
-		<field>
-			<label for="FilterDepartment">' . __('Filter by Department') . ':</label>
-			<select name="FilterDepartment" onchange="this.form.submit()">
-				<option value="">' . __('All Departments') . '</option>';
-
-$SQL = "SELECT departmentid, description FROM departments WHERE active = 1 ORDER BY description";
-$Result = DB_query($SQL);
-while ($Row = DB_fetch_array($Result)) {
-	echo '<option value="' . $Row['departmentid'] . '"' .
-		(isset($_POST['FilterDepartment']) and $_POST['FilterDepartment'] == $Row['departmentid'] ? ' selected="selected"' : '') .
-		'>' . $Row['description'] . '</option>';
-}
-
-echo '</select>
-		</field>
-
-		<field>
+		</field>';
+echo FieldToSelectOneDepartment(
+	'FilterDepartment', $_POST['FilterDepartment'] ?? null, __('Filter by Department'), Required: false,
+	Options: array('ActiveOnly' => true, 'Placeholder' => __('All Departments'), 'SubmitOnChange' => true)
+);
+echo '<field>
 			<label for="DefaultIncreasePercent">' . __('Default Increase %') . ':</label>
 			<input type="number" name="DefaultIncreasePercent" id="DefaultIncreasePercent" value="3.0" step="0.1" />
 			<input type="button" value="' . __('Apply to All') . '" onclick="applyDefaultIncrease()" />

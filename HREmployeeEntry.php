@@ -297,30 +297,15 @@ echo '<fieldset>
 		<legend>' . __('Employment Details') . '</legend>';
 
 // Department dropdown
-echo '<field>
-		<label for="DepartmentID">' . __('Department') . ':</label>
-		<select name="DepartmentID" required="required">';
-echo '<option value="0">' . __('Select Department') . '</option>';
-$SQL = "SELECT departmentid, description FROM departments WHERE active = 1 ORDER BY description";
-$Result = DB_query($SQL);
-while ($Row = DB_fetch_array($Result)) {
-	echo '<option value="' . $Row['departmentid'] . '"' . ($DepartmentID == $Row['departmentid'] ? ' selected="selected"' : '') . '>' . $Row['description'] . '</option>';
-}
-echo '</select>
-	</field>';
+echo FieldToSelectOneDepartment(
+	'DepartmentID', $DepartmentID, __('Department'),
+	Options: array('ActiveOnly' => true, 'Placeholder' => __('Select Department'), 'PlaceholderValue' => '0')
+);
 
 // Position dropdown
-echo '<field>
-		<label for="PositionID">' . __('Position') . ':</label>
-		<select name="PositionID" required="required">';
-echo '<option value="0">' . __('Select Position') . '</option>';
-$SQL = "SELECT positionid, positiontitle FROM hrpositions WHERE positionstatus = 'Open' OR positionstatus = 'Filled' ORDER BY positiontitle";
-$Result = DB_query($SQL);
-while ($Row = DB_fetch_array($Result)) {
-	echo '<option value="' . $Row['positionid'] . '"' . ($PositionID == $Row['positionid'] ? ' selected="selected"' : '') . '>' . $Row['positiontitle'] . '</option>';
-}
-echo '</select>
-	</field>';
+echo FieldToSelectOnePosition(
+	'PositionID', $PositionID, __('Position'), Options: array('OpenOrFilled' => true, 'PlaceholderValue' => '0')
+);
 
 // Supervisor dropdown
 echo FieldToSelectOneEmployee(
@@ -333,15 +318,7 @@ echo FieldToSelectOneEmployee(
 	)
 );
 
-echo '<field>
-		<label for="EmploymentStatus">' . __('Employment Status') . ':</label>
-		<select name="EmploymentStatus">';
-$Statuses = array('Active', 'On Leave', 'Suspended', 'Terminated');
-foreach ($Statuses as $Status) {
-	echo '<option value="' . $Status . '"' . ($EmploymentStatus == $Status ? ' selected="selected"' : '') . '>' . __($Status) . '</option>';
-}
-echo '</select>
-	</field>';
+echo FieldToSelectOneEmployeeStatus('EmploymentStatus', $EmploymentStatus, __('Employment Status'), Required: false);
 
 echo FieldToSelectOneEmploymentType(
 	'EmploymentType', $EmploymentType, __('Employment Type'), Required: false, IncludeIntern: true

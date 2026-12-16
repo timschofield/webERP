@@ -3,6 +3,7 @@
 /* Job Requisitions Management */
 
 require(__DIR__ . '/includes/session.php');
+require_once(__DIR__ . '/includes/UIGeneralFunctions.php');
 
 $Title = __('Job Requisitions');
 $ViewTopic = 'HumanResources';
@@ -152,35 +153,12 @@ echo '<input type="hidden" name="FormID" value="' . $_SESSION['FormID'] . '" />'
 echo '<fieldset>
 		<legend>' . (isset($_GET['RequisitionID']) ? __('Edit Requisition') : __('Create New Requisition')) . '</legend>';
 
-echo '<field>
-		<label for="PositionID">' . __('Position') . ':</label>
-		<select name="PositionID" required>
-			<option value="">' . __('Select Position') . '</option>';
+echo FieldToSelectOnePosition('PositionID', $PositionID, __('Position'), Options: array('DisplayCode' => true));
 
-$SQL = "SELECT positionid, positioncode, positiontitle FROM hrpositions ORDER BY positioncode";
-$Result = DB_query($SQL);
-while ($PosRow = DB_fetch_array($Result)) {
-	echo '<option value="' . $PosRow['positionid'] . '"' . ($PositionID == $PosRow['positionid'] ? ' selected' : '') . '>' .
-		htmlspecialchars($PosRow['positioncode'] . ' - ' . $PosRow['positiontitle'], ENT_QUOTES, 'UTF-8') . '</option>';
-}
-
-echo '</select>
-	</field>';
-
-echo '<field>
-		<label for="DepartmentID">' . __('Department') . ':</label>
-		<select name="DepartmentID">
-			<option value="">' . __('Select Department') . '</option>';
-
-$SQL = "SELECT departmentid, departmentcode, description FROM departments ORDER BY departmentcode";
-$Result = DB_query($SQL);
-while ($DeptRow = DB_fetch_array($Result)) {
-	echo '<option value="' . $DeptRow['departmentid'] . '"' . ($DepartmentID == $DeptRow['departmentid'] ? ' selected' : '') . '>' .
-		htmlspecialchars($DeptRow['departmentcode'] . ' - ' . $DeptRow['description'], ENT_QUOTES, 'UTF-8') . '</option>';
-}
-
-echo '</select>
-	</field>';
+echo FieldToSelectOneDepartment(
+	'DepartmentID', $DepartmentID, __('Department'), Required: false,
+	Options: array('DisplayCode' => true, 'Placeholder' => __('Select Department'))
+);
 
 echo '<field>
 		<label for="NumberOfPositions">' . __('Number of Positions') . ':</label>

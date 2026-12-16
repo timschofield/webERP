@@ -3,6 +3,7 @@
 /* Job Skills Mapping */
 
 require(__DIR__ . '/includes/session.php');
+require_once(__DIR__ . '/includes/UIGeneralFunctions.php');
 
 $Title = __('Job Skills');
 $ViewTopic = 'HumanResources';
@@ -84,23 +85,12 @@ echo '<form method="post" action="' . htmlspecialchars($_SERVER['PHP_SELF'], ENT
 echo '<input type="hidden" name="FormID" value="' . $_SESSION['FormID'] . '" />';
 
 echo '<fieldset>
-		<legend>' . __('Select Position') . '</legend>
-		<field>
-			<label for="ViewPositionID">' . __('Position') . ':</label>
-			<select name="ViewPositionID" onchange="this.form.submit()">
-				<option value="">' . __('Select Position') . '</option>';
-
-$SQL = "SELECT positionid, positioncode, positiontitle FROM hrpositions ORDER BY positioncode";
-$Result = DB_query($SQL);
-while ($PosRow = DB_fetch_array($Result)) {
-	$Selected = (isset($_POST['ViewPositionID']) and $_POST['ViewPositionID'] == $PosRow['positionid']) ? ' selected' : '';
-	echo '<option value="' . $PosRow['positionid'] . '"' . $Selected . '>' .
-		htmlspecialchars($PosRow['positioncode'] . ' - ' . $PosRow['positiontitle'], ENT_QUOTES, 'UTF-8') . '</option>';
-}
-
-echo '</select>
-		</field>
-	</fieldset>';
+		<legend>' . __('Select Position') . '</legend>';
+echo FieldToSelectOnePosition(
+	'ViewPositionID', $_POST['ViewPositionID'] ?? null, __('Position'), Required: false,
+	Options: array('DisplayCode' => true, 'SubmitOnChange' => true)
+);
+echo '</fieldset>';
 echo '</form>';
 
 // If position is selected, show skills and add form
