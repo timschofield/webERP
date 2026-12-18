@@ -163,7 +163,7 @@ if (basename($_SERVER['SCRIPT_NAME']) == 'Logout.php') {
 
 	/// @todo should we not just return, here?
 
-} elseif (isset($AllowAnyone) && $AllowAnyone == true) { /* only do security checks if AllowAnyone is not true */
+} elseif ($AllowAnyone == true) { /* only do security checks if AllowAnyone is not true */
 	if (!isset($_SESSION['AllowedPageSecurityTokens'])) {
 		$_SESSION['AllowedPageSecurityTokens'] = array();
 	}
@@ -256,7 +256,6 @@ if (basename($_SERVER['SCRIPT_NAME']) == 'Logout.php') {
 		case UL_CONFIGERR:
 			$Title = __('Account Error Report');
 			include($PathPrefix . 'includes/header.php');
-			echo '<br /><br /><br />';
 			prnMsg(__('Your user role does not have any access defined for webERP. There is an error in the security setup for this user account'), 'error');
 			include($PathPrefix . 'includes/footer.php');
 			exit();
@@ -324,7 +323,6 @@ if ($_SESSION['HTTPS_Only'] == 1) {
 if (!is_array($_SESSION['AllowedPageSecurityTokens']) and !$AllowAnyone) {
 	$Title = __('Account Error Report');
 	include($PathPrefix . 'includes/header.php');
-	echo '<br /><br /><br />';
 	prnMsg(__('Security settings have not been defined for your user account. Please advise your system administrator. It could also be that there is a session problem with your PHP web server'), 'error');
 	include($PathPrefix . 'includes/footer.php');
 	exit();
@@ -343,18 +341,7 @@ if (!$AllowAnyone) {
 	if ((!in_array($PageSecurity, $_SESSION['AllowedPageSecurityTokens']) or !isset($PageSecurity))) {
 		$Title = __('Security Permissions Problem');
 		include($PathPrefix . 'includes/header.php');
-		echo '<tr>
-				<td class="menu_group_items">
-					<table width="100%" class="table_index">
-						<tr>
-							<td class="menu_group_item">
-								<b><font style="size:+1; text-align:center;">' . __('The security settings on your account do not permit you to access this function') . '</font></b>
-							</td>
-						</tr>
-					</table>
-				</td>
-			</tr>';
-
+		prnMsg(__('The security settings on your account do not permit you to access this function'), 'error');
 		include($PathPrefix . 'includes/footer.php');
 		exit();
 	}
