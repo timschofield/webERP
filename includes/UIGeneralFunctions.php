@@ -630,6 +630,114 @@ function FieldToSelectOneEmployee(
 	return $HTML;
 }
 
+function GetFeedbackStatuses(): array {
+	return array('Not Started', 'In Progress', 'Completed', 'Cancelled');
+}
+
+function GetFeedbackTypes(): array {
+	return array('Annual', 'Mid-Year', 'Probation');
+}
+
+function FieldToSelectOneFeedbackStatus(
+	string $VariableName,
+	?string $SelectedValue,
+	string $Label = '',
+	string $HelpText = '',
+	string $Filter = '',
+	int|string|null $TabIndex = '',
+	bool $Required = true,
+	bool $AutoFocus = false,
+	bool $IncludeAll = false
+): string {
+	$Entries = array();
+	if ($IncludeAll) {
+		$Entries[''] = __('All Statuses');
+	}
+	foreach (GetFeedbackStatuses() as $Status) {
+		$Entries[$Status] = __($Status);
+	}
+	return FieldToSelectOneEntryFromArray(
+		$Entries, $VariableName, $SelectedValue, $Label, $HelpText, $Filter, $TabIndex, $Required, $AutoFocus
+	);
+}
+
+function FieldToSelectOneFeedbackType(
+	string $VariableName,
+	?string $SelectedValue,
+	string $Label = '',
+	string $HelpText = '',
+	string $Filter = '',
+	int|string|null $TabIndex = '',
+	bool $Required = true,
+	bool $AutoFocus = false,
+	bool $IncludeAll = false
+): string {
+	$Entries = array();
+	if ($IncludeAll) {
+		$Entries[''] = __('All Types');
+	}
+	foreach (GetFeedbackTypes() as $FeedbackType) {
+		$Entries[$FeedbackType] = __($FeedbackType);
+	}
+	return FieldToSelectOneEntryFromArray(
+		$Entries, $VariableName, $SelectedValue, $Label, $HelpText, $Filter, $TabIndex, $Required, $AutoFocus
+	);
+}
+
+function GetAppraisalStatuses(): array {
+	return array('Not Started', 'In Progress', 'Completed', 'Cancelled');
+}
+
+function GetAppraisalTypes(): array {
+	return array('Annual', 'Mid-Year', 'Probation');
+}
+
+function FieldToSelectOneAppraisalStatus(
+	string $VariableName,
+	?string $SelectedValue,
+	string $Label = '',
+	string $HelpText = '',
+	string $Filter = '',
+	int|string|null $TabIndex = '',
+	bool $Required = true,
+	bool $AutoFocus = false,
+	bool $IncludeAll = false
+): string {
+	$Entries = array();
+	if ($IncludeAll) {
+		$Entries[''] = __('All Statuses');
+	}
+	foreach (GetAppraisalStatuses() as $Status) {
+		$Entries[$Status] = __($Status);
+	}
+	return FieldToSelectOneEntryFromArray(
+		$Entries, $VariableName, $SelectedValue, $Label, $HelpText, $Filter, $TabIndex, $Required, $AutoFocus
+	);
+}
+
+function FieldToSelectOneAppraisalType(
+	string $VariableName,
+	?string $SelectedValue,
+	string $Label = '',
+	string $HelpText = '',
+	string $Filter = '',
+	int|string|null $TabIndex = '',
+	bool $Required = true,
+	bool $AutoFocus = false,
+	bool $IncludeAll = false
+): string {
+	$Entries = array();
+	if ($IncludeAll) {
+		$Entries[''] = __('All Types');
+	}
+	foreach (GetAppraisalTypes() as $AppraisalType) {
+		$Entries[$AppraisalType] = __($AppraisalType);
+	}
+	return FieldToSelectOneEntryFromArray(
+		$Entries, $VariableName, $SelectedValue, $Label, $HelpText, $Filter, $TabIndex, $Required, $AutoFocus
+	);
+}
+
 /**
  * Creates an employee status dropdown. IncludeAll adds an empty option.
  */

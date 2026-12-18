@@ -85,8 +85,8 @@ if (isset($_POST['Submit'])) {
 		prnMsg(__('Status is required'), 'error');
 	}
 
-	$AllowedTypes = array('Annual', 'Mid-Year', 'Probation');
-	$AllowedStatuses = array('Not Started', 'In Progress', 'Completed', 'Cancelled');
+	$AllowedTypes = GetFeedbackTypes();
+	$AllowedStatuses = GetFeedbackStatuses();
 
 	$FeedbackType = isset($_POST['FeedbackType']) ? $_POST['FeedbackType'] : '';
 	$Status = isset($_POST['Status']) ? $_POST['Status'] : '';
@@ -318,24 +318,7 @@ if ($EditMode) {
 	echo FieldToSelectOneEmployee('AboutEmployeeID', $DbAboutEmployeeID, __('About Employee'), Options: $EmployeeOptions);
 }
 
-$FeedbackTypeOnChange = '';
-if (!$EditMode) {
-	/* New feedback: Mid-Year starts 6 months back, other types 1 year back */
-	$FeedbackTypeOnChange = ' onchange="var d = new Date(); ' .
-		'if (this.value == \'Mid-Year\') { d.setMonth(d.getMonth() - 6); } ' .
-		'else { d.setFullYear(d.getFullYear() - 1); } ' .
-		'this.form.FeedbackPeriodStart.value = d.getFullYear() + \'-\' + ' .
-		'(\'0\' + (d.getMonth() + 1)).slice(-2) + \'-\' + (\'0\' + d.getDate()).slice(-2);"';
-}
-
-echo '<field>
-		<label for="FeedbackType">' . __('Feedback Type') . ':</label>
-		<select name="FeedbackType" required="required"' . $FeedbackTypeOnChange . '>
-			<option value="Annual"' . ($DbFeedbackType == 'Annual' ? ' selected="selected"' : '') . '>' . __('Annual') . '</option>
-			<option value="Mid-Year"' . ($DbFeedbackType == 'Mid-Year' ? ' selected="selected"' : '') . '>' . __('Mid-Year') . '</option>
-			<option value="Probation"' . ($DbFeedbackType == 'Probation' ? ' selected="selected"' : '') . '>' . __('Probation') . '</option>
-		</select>
-	</field>';
+echo FieldToSelectOneFeedbackType('FeedbackType', $DbFeedbackType, __('Feedback Type'));
 
 echo '<field>
 		<label for="FeedbackPeriodStart">' . __('Feedback Period Start') . ':</label>
@@ -354,15 +337,7 @@ echo '<field>
 		<input type="date" name="CompletionDate" value="' . ($DbCompletionDate !== '' ? FormatDateForSQL($DbCompletionDate) : '') . '" readonly="readonly" />
 	</field>';
 
-echo '<field>
-		<label for="Status">' . __('Status') . ':</label>
-		<select name="Status" required="required">
-			<option value="Not Started"' . ($DbStatus == 'Not Started' ? ' selected="selected"' : '') . '>' . __('Not Started') . '</option>
-			<option value="In Progress"' . ($DbStatus == 'In Progress' ? ' selected="selected"' : '') . '>' . __('In Progress') . '</option>
-			<option value="Completed"' . ($DbStatus == 'Completed' ? ' selected="selected"' : '') . '>' . __('Completed') . '</option>
-			<option value="Cancelled"' . ($DbStatus == 'Cancelled' ? ' selected="selected"' : '') . '>' . __('Cancelled') . '</option>
-		</select>
-	</field>';
+echo FieldToSelectOneFeedbackStatus('Status', $DbStatus, __('Status'));
 
 echo '<field>
 		<label for="OverallRating">' . __('Overall Rating') . ':</label>
@@ -395,6 +370,18 @@ if ($EditMode) {
 }
 
 echo '</form>';
+if (!$EditMode) {
+	/* New feedback: Mid-Year starts 6 months back, other types 1 year back */
+	echo '<script>
+		document.querySelector(\'select[name="FeedbackType"]\').addEventListener(\'change\', function() {
+			var d = new Date();
+			if (this.value == \'Mid-Year\') { d.setMonth(d.getMonth() - 6); }
+			else { d.setFullYear(d.getFullYear() - 1); }
+			this.form.FeedbackPeriodStart.value = d.getFullYear() + \'-\' +
+				(\'0\' + (d.getMonth() + 1)).slice(-2) + \'-\' + (\'0\' + d.getDate()).slice(-2);
+		});
+	</script>';
+}
 echo '<script>
 	(function() {
 		var StatusSelect = document.querySelector(\'select[name="Status"]\');

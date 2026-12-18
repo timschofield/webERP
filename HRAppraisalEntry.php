@@ -88,7 +88,7 @@ if (isset($_POST['Submit'])) {
 		prnMsg(__('Reviewer/Manager must be selected'), 'error');
 	}
 
-	$AllowedTypes = array('Annual', 'Mid-Year', 'Probation');
+	$AllowedTypes = GetAppraisalTypes();
 	$AppraisalType = isset($_POST['AppraisalType']) ? $_POST['AppraisalType'] : '';
 	if (!in_array($AppraisalType, $AllowedTypes)) {
 		$InputError = 1;
@@ -412,24 +412,7 @@ echo FieldToSelectOneEmployee(
 	)
 );
 
-$AppraisalTypeOnChange = '';
-if (!$EditMode) {
-	/* New appraisal: Mid-Year starts 6 months back, other types 1 year back */
-	$AppraisalTypeOnChange = ' onchange="var d = new Date(); ' .
-		'if (this.value == \'Mid-Year\') { d.setMonth(d.getMonth() - 6); } ' .
-		'else { d.setFullYear(d.getFullYear() - 1); } ' .
-		'this.form.ReviewPeriodStart.value = d.getFullYear() + \'-\' + ' .
-		'(\'0\' + (d.getMonth() + 1)).slice(-2) + \'-\' + (\'0\' + d.getDate()).slice(-2);"';
-}
-
-echo '<field>
-		<label for="AppraisalType">' . __('Appraisal Type') . ':</label>
-		<select name="AppraisalType" required="required"' . $AppraisalTypeOnChange . '>
-			<option value="Annual"' . ($DbAppraisalType == 'Annual' ? ' selected="selected"' : '') . '>' . __('Annual') . '</option>
-			<option value="Mid-Year"' . ($DbAppraisalType == 'Mid-Year' ? ' selected="selected"' : '') . '>' . __('Mid-Year') . '</option>
-			<option value="Probation"' . ($DbAppraisalType == 'Probation' ? ' selected="selected"' : '') . '>' . __('Probation') . '</option>
-		</select>
-	</field>';
+echo FieldToSelectOneAppraisalType('AppraisalType', $DbAppraisalType, __('Appraisal Type'));
 
 echo '<field>
 		<label for="ReviewPeriodStart">' . __('Review Period Start') . ':</label>
@@ -444,15 +427,7 @@ echo '<field>
 		<input type="date" name="DueDate" required value="' . FormatDateForSQL($DbDueDate) . '" />
 	</field>';
 
-echo '<field>
-		<label for="Status">' . __('Status') . ':</label>
-		<select name="Status" required>
-			<option value="Not Started"' . ($DbStatus == 'Not Started' ? ' selected' : '') . '>' . __('Not Started') . '</option>
-			<option value="In Progress"' . ($DbStatus == 'In Progress' ? ' selected' : '') . '>' . __('In Progress') . '</option>
-			<option value="Completed"' . ($DbStatus == 'Completed' ? ' selected' : '') . '>' . __('Completed') . '</option>
-			<option value="Cancelled"' . ($DbStatus == 'Cancelled' ? ' selected' : '') . '>' . __('Cancelled') . '</option>
-		</select>
-	</field>';
+echo FieldToSelectOneAppraisalStatus('Status', $DbStatus, __('Status'));
 
 $NotRatedSelected = ($DbStatus == 'Not Started' OR (float)$DbOverallRating == 0);
 echo '<field>
@@ -545,6 +520,18 @@ if ($EditMode) {
 	</div>';
 }
 echo '</form>';
+if (!$EditMode) {
+	/* New appraisal: Mid-Year starts 6 months back, other types 1 year back */
+	echo '<script>
+		document.querySelector(\'select[name="AppraisalType"]\').addEventListener(\'change\', function() {
+			var d = new Date();
+			if (this.value == \'Mid-Year\') { d.setMonth(d.getMonth() - 6); }
+			else { d.setFullYear(d.getFullYear() - 1); }
+			this.form.ReviewPeriodStart.value = d.getFullYear() + \'-\' +
+				(\'0\' + (d.getMonth() + 1)).slice(-2) + \'-\' + (\'0\' + d.getDate()).slice(-2);
+		});
+	</script>';
+}
 	echo '<script src="' . $RootPath . '/javascripts/HRAppraisalScoring.js?v=' .
 		filemtime(__DIR__ . '/javascripts/HRAppraisalScoring.js') . '"></script>';
 

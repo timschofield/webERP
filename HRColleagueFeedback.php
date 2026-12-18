@@ -16,6 +16,7 @@ require_once(__DIR__ . '/includes/UIGeneralFunctions.php');
 
 $RatingLabels = GetRatingLabels();
 $PrintPDF = isset($_POST['PrintPDF']);
+$ExportMarkdown = isset($_POST['ExportMarkdown']);
 
 $WhereSQL = " WHERE 1=1";
 
@@ -59,7 +60,7 @@ $ListPageMax = max(1, (int)ceil($ListCount / $DisplayRecordsMax));
 $PageOffset = 1;
 $IsTopPageControl = isset($_POST['GoTop']) || isset($_POST['NextTop']) || isset($_POST['PreviousTop']);
 $IsPageNavigation = $IsTopPageControl || isset($_POST['Go']) || isset($_POST['Next']) || isset($_POST['Previous']);
-if (!$PrintPDF && $IsPageNavigation) {
+if (!$PrintPDF and !$ExportMarkdown and $IsPageNavigation) {
 	if ($IsTopPageControl) {
 		$PageOffset = max(1, (int)($_POST['PageOffsetTop'] ?? 1));
 	} else {
@@ -95,11 +96,53 @@ $SQL = "SELECT
 	LEFT JOIN hremployees ce ON f.createdbyid = ce.employeeid" .
 	$WhereSQL . "
 	ORDER BY f.duedate DESC, f.feedbackid DESC";
-if (!$PrintPDF) {
+if (!$PrintPDF and !$ExportMarkdown) {
 	$SQL .= " LIMIT " . $DisplayRecordsMax . " OFFSET " . (($PageOffset - 1) * $DisplayRecordsMax);
 }
 
 $Result = DB_query($SQL);
+
+if ($ExportMarkdown) {
+	$Headings = array(
+		__('Feedback ID'), __('From Employee'), __('About Employee'), __('Feedback Period'), __('Type'),
+		__('Due Date'), __('Status'), __('Rating'), __('Created By'), __('Comments')
+	);
+	$Markdown = '# ' . __('Colleague Feedback') . ' - ' . ConvertSQLDate(date('Y-m-d')) . "\n\n";
+	$Markdown .= '| ' . implode(' | ', array_map('FormatHRMarkdownCell', $Headings)) . " |\n";
+	$Markdown .= '| ' . implode(' | ', array_fill(0, count($Headings), '---')) . " |\n";
+
+	while ($MyRow = DB_fetch_array($Result)) {
+		$RatingLabel = '-';
+		if (isset($MyRow['overallrating']) and $MyRow['overallrating'] !== null and $MyRow['overallrating'] !== '') {
+			$RatingInt = (int)$MyRow['overallrating'];
+			$RatingLabel = isset($RatingLabels[$RatingInt]) ? $RatingLabels[$RatingInt] : (string)$RatingInt;
+		}
+
+		$Fields = array(
+			(int)$MyRow['feedbackid'],
+			$MyRow['fromname'] . ' (' . PadEmployeeNumber((string)$MyRow['fromemployeenumber']) . ')',
+			$MyRow['aboutname'] . ' (' . PadEmployeeNumber((string)$MyRow['aboutemployeenumber']) . ')',
+			ConvertSQLDate($MyRow['feedbackperiodstart']) . ' - ' . ConvertSQLDate($MyRow['feedbackperiodend']),
+			$MyRow['feedbacktype'],
+			$MyRow['duedate'] ? ConvertSQLDate($MyRow['duedate']) : '-',
+			$MyRow['status'],
+			$RatingLabel,
+			$MyRow['createdbyname'],
+			CleanHRMarkdownComment($MyRow['comments'])
+		);
+		$Markdown .= '| ' . implode(' | ', array_map('FormatHRMarkdownCell', $Fields)) . " |\n";
+	}
+
+	if (DB_num_rows($Result) == 0) {
+		$Markdown .= "\n" . __('No colleague feedback records found') . "\n";
+	}
+
+	header('Content-Type: text/markdown; charset=UTF-8');
+	header('Content-Disposition: attachment; filename="ColleagueFeedback-' . date('Y-m-d') . '.md"');
+	header('Cache-Control: private, max-age=0, must-revalidate');
+	echo $Markdown;
+	exit();
+}
 
 $HTML = '';
 
@@ -219,26 +262,12 @@ echo FieldToSelectOneEmployee(
 	'AboutEmployeeID', $_POST['AboutEmployeeID'] ?? null, __('About Employee'), Required: false, Options: $EmployeeOptions
 );
 
-echo '<field>
-			<label for="Status">' . __('Status') . ':</label>
-			<select name="Status">
-				<option value="">' . __('All Statuses') . '</option>
-				<option value="Not Started"' . (isset($_POST['Status']) and $_POST['Status'] == 'Not Started' ? ' selected="selected"' : '') . '>' . __('Not Started') . '</option>
-				<option value="In Progress"' . (isset($_POST['Status']) and $_POST['Status'] == 'In Progress' ? ' selected="selected"' : '') . '>' . __('In Progress') . '</option>
-				<option value="Completed"' . (isset($_POST['Status']) and $_POST['Status'] == 'Completed' ? ' selected="selected"' : '') . '>' . __('Completed') . '</option>
-				<option value="Cancelled"' . (isset($_POST['Status']) and $_POST['Status'] == 'Cancelled' ? ' selected="selected"' : '') . '>' . __('Cancelled') . '</option>
-			</select>
-		</field>';
-
-echo '<field>
-			<label for="FeedbackType">' . __('Feedback Type') . ':</label>
-			<select name="FeedbackType">
-				<option value="">' . __('All Types') . '</option>
-				<option value="Annual"' . (isset($_POST['FeedbackType']) and $_POST['FeedbackType'] == 'Annual' ? ' selected="selected"' : '') . '>' . __('Annual') . '</option>
-				<option value="Mid-Year"' . (isset($_POST['FeedbackType']) and $_POST['FeedbackType'] == 'Mid-Year' ? ' selected="selected"' : '') . '>' . __('Mid-Year') . '</option>
-				<option value="Probation"' . (isset($_POST['FeedbackType']) and $_POST['FeedbackType'] == 'Probation' ? ' selected="selected"' : '') . '>' . __('Probation') . '</option>
-			</select>
-		</field>';
+echo FieldToSelectOneFeedbackStatus(
+	'Status', $_POST['Status'] ?? null, __('Status'), Required: false, IncludeAll: true
+);
+echo FieldToSelectOneFeedbackType(
+	'FeedbackType', $_POST['FeedbackType'] ?? null, __('Feedback Type'), Required: false, IncludeAll: true
+);
 
 echo FieldToSelectOneDepartment(
 	'DepartmentID', $_POST['DepartmentID'] ?? null, __('Department'), Required: false,
@@ -255,6 +284,7 @@ echo '</fieldset>';
 echo '<div class="centre">
 			<input type="submit" name="Search" value="' . __('Search') . '" />
 			<input type="submit" name="PrintPDF" value="' . __('PDF Colleague Feedbacks') . '" />
+			<input type="submit" name="ExportMarkdown" value="' . __('Download Markdown') . '" />
 			<input type="submit" name="CreateNew" value="' . __('Create New Feedback') . '" onclick="window.location=\'' . $RootPath . '/HRColleagueFeedbackEntry.php\'; return false;" />
 		</div>';
 

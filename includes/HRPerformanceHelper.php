@@ -137,6 +137,24 @@ function GetRatingLabels() {
 	);
 }
 
+function FormatHRMarkdownCell($Value) {
+	$Value = str_replace(
+		array('\\', '|', '`', '*', '_', '[', ']', '~', '<', '>'),
+		array('\\\\', '\\|', '\\`', '\\*', '\\_', '\\[', '\\]', '\\~', '\\<', '\\>'),
+		(string)$Value
+	);
+	$Value = preg_replace(
+		'~&(?=(?:#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});)~',
+		'\\\\&',
+		$Value
+	);
+	return str_replace(array("\r\n", "\r", "\n"), ' ', $Value);
+}
+
+function CleanHRMarkdownComment($Value) {
+	return preg_replace('~<br\s*/?>~i', ' ', CleanCommentText((string)$Value));
+}
+
 /*
  * GetCriteriaScores
  * Returns associative array keyed by criteriaid for a given appraisal
