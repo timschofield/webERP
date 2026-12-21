@@ -100,7 +100,7 @@ if (isset($_POST['ShowResults']) && $_POST['TransType'] != ''){
 
    $SQL = $SQL . "trandate >='" . $SQL_FromDate . "' AND trandate <= '" . $SQL_ToDate . "'";
 	if  ($_POST['TransType']!='All')  {
-		$SQL .= " AND type = " . $_POST['TransType'];
+		$SQL .= " AND type = " . (int)$_POST['TransType'];
 	}
 	if ($_POST['SupplierNo'] != "")
 	{
