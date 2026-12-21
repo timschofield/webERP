@@ -221,6 +221,13 @@ $AuthSQL = "SELECT offhold
 			AND currabrev='" . $SupplierRecord['currcode']."'";
 $AuthResult = DB_query($AuthSQL);
 $AuthRow = DB_fetch_array($AuthResult);
+if (!$AuthRow and $_SESSION['CompanyRecord']['gllink_creditors']) {
+	prnMsg(
+		__('No purchase order authorisation is set for this user and supplier currency.') . ' ' .
+		__('Invoices cannot be released. Please contact your system administrator.'),
+		'warn'
+	);
+}
 
 $j = 1;
 
@@ -261,11 +268,11 @@ while($MyRow = DB_fetch_array($TransResult)) {
 			if ($MyRow['totalamount'] == $MyRow['allocated']) {// The transaction is settled so don't show option to hold:
 				echo '<td class="noPrint"><a href="', $RootPath, '/PaymentAllocations.php?SuppID=', $MyRow['supplierno'], '&amp;InvID=', $MyRow['suppreference'], '" title="', __('Click to view payments'), '"><img alt="" src="', $RootPath, '/css/', $Theme, '/images/money_delete.png" width="16"/> ', __('Payments'), '</a></td>';// Payment column (column 9).
 			} else {// The transaction is NOT settled so show option to hold:
-				if ($AuthRow['offhold'] == 0) {
+				if ($AuthRow and $AuthRow['offhold'] == 0) {
 					echo '<td class="noPrint"><a href="', htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES,'UTF-8'), '?HoldType=', $MyRow['type'], '&amp;HoldTrans=', $MyRow['transno'], '&amp;HoldStatus=', $HoldValue, '&amp;FromDate=', $_POST['TransAfterDate'], '">', $HoldValue, '</a></td>';// Column 9.
 				} else {
 					if ($HoldValue == __('Release')) {
-						echo '<td class="noPrint">', $HoldValue , '</a></td>';// Column 9.
+						echo '<td class="noPrint">', $HoldValue , '</td>';// Column 9.
 					} else {
 						echo '<td class="noPrint"><a href="', htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES,'UTF-8'), '?HoldType=', $MyRow['type'], '&amp;HoldTrans=', $MyRow['transno'], '&amp;HoldStatus=', $HoldValue, '&amp;FromDate=', $_POST['TransAfterDate'], '">', $HoldValue, '</a></td>';// Column 9.
 					}
