@@ -17,6 +17,7 @@ define('DBRptFields','reportfields');	// name of the database table holding the 
 // Include files for ReportMaker.php
 require(__DIR__ . '/languages/'.$ReportLanguage.'/reports.php'); // include translation before defaults.php
 require(__DIR__ . '/includes/defaults.php'); // load default values
+require_once(__DIR__ . '/includes/ReportInputValidation.php');
 
 $usrMsg = array(); // setup array for return messages
 if (isset($_GET['reportid'])) { // then entered with report id requested, fix variable to show filter form
@@ -27,6 +28,17 @@ if (isset($_GET['reportid'])) { // then entered with report id requested, fix va
 	$GoBackURL = htmlspecialchars_decode($_POST['GoBackURL']); // set the return path to the index.php page because entered from a link
 } else {
 	$GoBackURL = ''; // unset the return path to default
+}
+if (!ReportWriterValidIdentifiers($_POST)) {
+	http_response_code(400);
+	exit(RPT_BADDATA);
+}
+if (isset($_GET['action']) and isset($_POST['ReportID']) and isset($_POST['PageForm']) and
+	(!isset($_POST['todo']) or in_array($_POST['todo'], [
+		RPT_BTN_CPYRPT, RPT_BTN_UPDATE, RPT_BTN_CRIT, RPT_BTN_PGSETUP, RPT_BTN_EXPCSV, RPT_BTN_EXPPDF
+	], true)) and !ReportWriterValidPageFields($_POST, 8)) {
+	http_response_code(400);
+	exit(RPT_BADDATA);
 }
 //check to see how script was entered
 if (!isset($_GET['action']) OR (!isset($_POST['ReportID']))) {
@@ -463,19 +475,7 @@ function SavePrefs($ReportID) {
 			col5width = ".$_POST['Col5Width'].",
 			col6width = ".$_POST['Col6Width'].",
 			col7width = ".$_POST['Col7Width'].",
-			col8width = ".$_POST['Col8Width'].",
-			col9width = ".$_POST['Col9Width'].",
-			col10width = ".$_POST['Col10Width'].",
-			col11width = ".$_POST['Col11Width'].",
-			col12width = ".$_POST['Col12Width'].",
-			col13width = ".$_POST['Col13Width'].",
-			col14width = ".$_POST['Col14Width'].",
-			col15width = ".$_POST['Col15Width'].",
-			col16width = ".$_POST['Col16Width'].",
-			col17width = ".$_POST['Col17Width'].",
-			col18width = ".$_POST['Col18Width'].",
-			col19width = ".$_POST['Col19Width'].",
-			col20width = ".$_POST['Col20Width'].",
+			col8width = ".$_POST['Col8Width']."
 		WHERE id ='".$ReportID."'";
 	$Result = DB_query($sql,'','',false,true);
 	return true;

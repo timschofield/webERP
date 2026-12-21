@@ -33,9 +33,15 @@ define ('MyDocPath',$PathPrefix . 'companies/' . $_SESSION['DatabaseName'] . '/r
 // Fetch necessary include files for report creator
 require_once(__DIR__ . '/../languages/' . $ReportLanguage . '/reports.php');
 require_once(__DIR__ . '/../includes/defaults.php');
+require_once(__DIR__ . '/../includes/ReportInputValidation.php');
 require(__DIR__ . '/../includes/RCFunctions.php');
 
 $usrMsg = array(); // initialize array for return messages
+
+if (!ReportWriterValidIdentifiers($_POST)) {
+	http_response_code(400);
+	exit(RPT_BADDATA);
+}
 
 // a valid report id needs to be passed as a post field to do anything, except create new report
 if (!isset($_POST['ReportID'])) { // entered for the first time or created new report
@@ -52,6 +58,12 @@ if (!isset($_POST['ReportID'])) { // entered for the first time or created new r
 	}
 }
 $Action = $_GET['action'] ?? 'step2';
+if ($Action == 'step4' and isset($_POST['todo']) and
+	($_POST['todo'] == RPT_BTN_UPDATE or $_POST['todo'] == RPT_BTN_CONT) and
+	!ReportWriterValidPageFields($_POST, ($Type ?? '') == 'frm' ? 0 : 20)) {
+	http_response_code(400);
+	exit(RPT_BADDATA);
+}
 switch ($Action) {
 	default:
 	case "step2": // entered from select an action (home) page
@@ -107,9 +119,9 @@ switch ($Action) {
 		switch ($_POST['todo']) {
 			case RPT_BTN_REPLACE: // Erase the default report and copy a new one with the same name
 				if (isset($_POST['ReplaceReportID'])) { // then we need to delete the report to replace
-					$sql= "DELETE FROM ".DBReports." WHERE id = ".$_POST['ReplaceReportID'].";";
+					$sql= "DELETE FROM ".DBReports." WHERE id = ".(int)$_POST['ReplaceReportID'].";";
 					$Result = DB_query($sql,'','',false,true);
-					$sql= "DELETE FROM ".DBRptFields." WHERE reportid = ".$_POST['ReplaceReportID'].";";
+					$sql= "DELETE FROM ".DBRptFields." WHERE reportid = ".(int)$_POST['ReplaceReportID'].";";
 					$Result = DB_query($sql,'','',false,true);
 				}
 				// report has been deleted, continue to create or copy (in case 'Continue' below)
@@ -434,7 +446,7 @@ switch ($Action) {
 			if (!$success) { // check for errors
 				$usrMsg[] = array('message'=>RPT_BADDATA, 'level'=>'error');
 			} else { // update the database
-				$sql = "UPDATE ".DBRptFields." SET params='".serialize($Params)."' WHERE id = ".$_POST['ID'].";";
+				$sql = "UPDATE ".DBRptFields." SET params='".serialize($Params)."' WHERE id = ".(int)$_POST['ID'].";";
 				$Result = DB_query($sql,'','',false,true);
 				if ($success=='edit') { // then the edit button was pressed, change button name from Add New to Change
 					$ButtonValue = RPT_BTN_CHANGE;
@@ -470,7 +482,7 @@ switch ($Action) {
 						$Params['Seq'][] = $_POST['TotalField'];
 					}
 					// Update field properties
-					$sql = "UPDATE ".DBRptFields." SET params='".serialize($Params)."' WHERE id = ".$_POST['ID'].";";
+					$sql = "UPDATE ".DBRptFields." SET params='".serialize($Params)."' WHERE id = ".(int)$_POST['ID'].";";
 					$Result = DB_query($sql,'','',false,true);
 					$Params['TotalField']='';
 					$FormParams = PrepStep('prop');
@@ -514,7 +526,7 @@ switch ($Action) {
 						$Params['Processing'] = '';
 					}
 					// Update field properties
-					$sql = "UPDATE ".DBRptFields." SET params='".serialize($Params)."' WHERE id = ".$_POST['ID'].";";
+					$sql = "UPDATE ".DBRptFields." SET params='".serialize($Params)."' WHERE id = ".(int)$_POST['ID'].";";
 					$Result = DB_query($sql,'','',false,true);
 					// check for update errors and reload
 					if ($_POST['todo']==RPT_BTN_FINISH) { // no errors and finished so return to field setup

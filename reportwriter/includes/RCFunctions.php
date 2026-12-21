@@ -268,7 +268,7 @@ function UpdateSequence($EntryType) {
 			columnbreak = '".$_POST['ColumnBreak']."' ";
 	// Only update params if not a form (cannot update params once initially set)
 	if ($Type<>'frm') $sql .= ", params = '".$Params."' ";
-	$sql .= "WHERE reportid = ".$ReportID." AND entrytype = '".$EntryType."' AND seqnum = ".$_POST['SeqNum'].";";
+	$sql .= "WHERE reportid = ".$ReportID." AND entrytype = '".$EntryType."' AND seqnum = ".(int)$_POST['SeqNum'].";";
 	$Result = DB_query($sql,'','',false,true);
 	return true;
 }
