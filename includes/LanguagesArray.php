@@ -3,7 +3,7 @@
 
 $LanguagesArray = array();
 
-$LanguagesArray['ar_EG.utf8']['LanguageName'] = 'مصرى';
+$LanguagesArray['ar_EG.utf8']['LanguageName'] = 'العربية (مصر)';
 $LanguagesArray['ar_EG.utf8']['WindowsLocale'] = 'arabic';
 $LanguagesArray['ar_EG.utf8']['DecimalPoint'] = ',';
 $LanguagesArray['ar_EG.utf8']['ThousandsSeparator'] = ' ';

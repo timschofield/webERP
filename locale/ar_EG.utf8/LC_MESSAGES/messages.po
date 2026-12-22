@@ -3,16 +3,16 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: PACKAGE VERSION\n"
+"Project-Id-Version: webERP\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-10-31 17:10+0000\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"POT-Creation-Date: 2025-11-14 22:37+0000\n"
+"PO-Revision-Date: 2026-12-21 12:00+0200\n"
+"Last-Translator: Nada El-Kholy\n"
+"Language-Team: Arabic\n"
+"Language: ar_EG\n"
+"Plural-Forms: nplurals=6; plural=n==0?0:n==1?1:n==2?2:n%100>=3&&n%100<=10?3:n%100>=11&&n%100<=99?4:5;\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -374,7 +374,7 @@ msgstr "لا"
 #: includes/OutputSerialItems.php:20
 #: reportwriter/languages/en_US/reports.php:143
 msgid "Edit"
-msgstr "يحرر"
+msgstr "تعديل"
 
 #: AccountGroups.php:295
 msgid "Are you sure you wish to delete this account group?"
@@ -423,7 +423,7 @@ msgstr "هل أنت متأكد من رغبتك في حذف مجموعة الحس
 #: includes/OutputSerialItems.php:91
 #: reportwriter/languages/en_US/reports.php:141
 msgid "Delete"
-msgstr "يمسح"
+msgstr "حذف"
 
 #: AccountGroups.php:323
 msgid "The account group details to be edited could not be retrieved"
@@ -667,7 +667,7 @@ msgstr "العودة إلى العملاء"
 #: WorkOrderEntry.php:20 WorkOrderIssue.php:26 WorkOrderReceive.php:34
 #: WorkOrderStatus.php:59 Z_BottomUpCosts.php:59 Z_UpgradeDatabase.php:62
 msgid "Search"
-msgstr "يبحث"
+msgstr "بحث"
 
 #: AddCustomerContacts.php:29
 msgid "Contacts for Customer"
@@ -760,7 +760,7 @@ msgstr "رقم الهاتف"
 #: Timesheets.php:534 UserSettings.php:200 WWW_Users.php:375
 #: includes/GenPickingListHeader.php:27 includes/PDFPickingListHeader.php:26
 msgid "Email"
-msgstr "بريد إلكتروني"
+msgstr "البريد الإلكتروني"
 
 #: AddCustomerContacts.php:137 SelectCustomer.php:705
 msgid "Statement"
@@ -1049,7 +1049,7 @@ msgstr "كما من"
 #: StockStatus.php:58 StockTransferControlled.php:14 SuppLoginSetup.php:25
 #: WWW_Users.php:38 reportwriter/languages/en_US/reports.php:244
 msgid "Inventory"
-msgstr "جرد"
+msgstr "المخزون"
 
 #: AgedControlledInventory.php:40
 msgid "The stock held could not be retrieved because"
@@ -1058,7 +1058,7 @@ msgstr "لا يمكن استرداد المخزون المحتفظ به بسبب
 #: AgedControlledInventory.php:50 MRPReschedules.php:160 MRPShortages.php:241
 #: StockClone.php:52 reportwriter/languages/en_US/reports.php:103
 msgid "Stock"
-msgstr "مخزون"
+msgstr "المخزون"
 
 #: AgedControlledInventory.php:51 AutomaticTranslationDescriptions.php:42
 #: BOMIndented.php:180 BOMIndentedReverse.php:163 BOMInquiry.php:107
@@ -1291,7 +1291,7 @@ msgstr "مطبوعة"
 #: includes/GenPickingListHeader.php:38 includes/PDFPickingListHeader.php:37
 #: includes/PDFSalesOrder_generic.php:51
 msgid "Customer"
-msgstr "عميل"
+msgstr "العميل"
 
 #: AgedDebtors.php:278 AgedSuppliers.php:127 CustomerAccount.php:258
 #: CustomerAllocations.php:383 CustomerAllocations.php:567
@@ -1315,12 +1315,12 @@ msgstr "حاضِر"
 
 #: AgedDebtors.php:280 AgedSuppliers.php:129
 msgid "Due Now"
-msgstr ""
+msgstr "مستحق الآن"
 
 #: AgedDebtors.php:281 AgedDebtors.php:282 AgedSuppliers.php:130
 #: AgedSuppliers.php:131
 msgid "Days Over"
-msgstr ""
+msgstr "أيام التأخير"
 
 #: AgedDebtors.php:367
 msgid "The details of outstanding transactions for customer"
@@ -1356,7 +1356,7 @@ msgstr "يغلق"
 
 #: AgedDebtors.php:457 AgedDebtors.php:459 AgedDebtors.php:466
 msgid "Aged Debtor Analysis"
-msgstr "تحليل المدينين المسنين"
+msgstr "تحليل أعمار الذمم المدينة"
 
 #: AgedDebtors.php:483 AgedSuppliers.php:310 BOMIndented.php:290
 msgid "Select Report Criteria"
@@ -1452,7 +1452,7 @@ msgstr "يمكن عرض التقرير كتقرير ملخص، أو تقرير �
 #: SalesReport.php:292 StockDispatch.php:486 SupplierBalsAtPeriodEnd.php:202
 #: SuppPriceList.php:319 Tax.php:429 TopItems.php:283
 msgid "Print PDF"
-msgstr "طباعة قوات الدفاع الشعبي"
+msgstr "طباعة PDF"
 
 #: AgedDebtors.php:554 AgedSuppliers.php:364 AuditTrail.php:93
 #: BOMExtendedQty.php:313 BOMIndented.php:306 BOMIndentedReverse.php:268
@@ -1472,7 +1472,7 @@ msgstr "طباعة قوات الدفاع الشعبي"
 #: StockDispatch.php:487 SupplierBalsAtPeriodEnd.php:203 SuppPriceList.php:320
 #: Tax.php:430 TopItems.php:284 UserGLAccounts.php:160 UserLocations.php:178
 msgid "View"
-msgstr "منظر"
+msgstr "عرض"
 
 #: AgedSuppliers.php:118
 msgid "Aged Supplier Balances For Suppliers from"
@@ -1492,11 +1492,11 @@ msgstr "Aged مورد Balances For موردون from"
 #: dashboard/latest_po_auth.php:42 dashboard/latest_po.php:60
 #: includes/PDFPaymentRunPageHeader.php:40
 msgid "Supplier"
-msgstr "مزود"
+msgstr "المورد"
 
 #: AgedSuppliers.php:289 AgedSuppliers.php:291
 msgid "Aged Creditor Analysis"
-msgstr ""
+msgstr "تحليل أعمار الذمم الدائنة"
 
 #: AgedSuppliers.php:297
 msgid "Aged Supplier Analysis"
@@ -1995,7 +1995,7 @@ msgstr "حتى الآن"
 #: PO_AuthorisationLevels.php:178 PO_AuthorisationLevels.php:184
 #: StockMovements.php:141 UserSettings.php:129 includes/LoginFunctions.php:271
 msgid "User ID"
-msgstr "معرف المستخدم"
+msgstr "معرّف المستخدم"
 
 #: AuditTrail.php:57 AuditTrail.php:72 BOMs.php:1027 BOMs.php:1031
 #: CollectiveWorkOrderCost.php:277 CollectiveWorkOrderCost.php:281
@@ -2081,7 +2081,7 @@ msgstr "مستخدم"
 #: includes/InputSerialItemsFile.php:87 includes/InputSerialItemsFile.php:145
 #: reportwriter/languages/en_US/reports.php:111
 msgid "Type"
-msgstr "يكتب"
+msgstr "النوع"
 
 #: AuditTrail.php:180
 msgid "Table"
@@ -2140,7 +2140,7 @@ msgstr "#"
 #: dashboard/latest_stock_status.php:55 dashboard/mrp_dashboard.php:45
 #: includes/PDFTopItemsHeader.php:51
 msgid "Code"
-msgstr "شفرة"
+msgstr "الرمز"
 
 #: AutomaticTranslationDescriptions.php:43 CustomerTransInquiry.php:58
 #: GLJournalInquiry.php:47 GLJournalInquiry.php:66 PcTabExpensesList.php:297
@@ -2737,7 +2737,7 @@ msgstr "كمية"
 #: PrintCustStatements.php:201 PrintCustStatements.php:230 Shipt_Select.php:200
 #: SuppCreditGRNs.php:289 SystemParameters.php:666
 msgid "Outstanding"
-msgstr "متميز"
+msgstr "المتبقي"
 
 #: BankMatching.php:285
 msgid "Clear"
@@ -3202,7 +3202,7 @@ msgstr "أدخل مقتطف من"
 #: SupplierTenderCreate.php:686 SupplierTenders.php:434 TestPlanResults.php:160
 #: WorkOrderEntry.php:621 WorkOrderIssue.php:961 Z_ChangeStockCode.php:202
 msgid "Stock Code"
-msgstr "رمز المخزون"
+msgstr "رمز الصنف"
 
 #: BOMInquiry.php:35 BOMs.php:1059 BOMs.php:1177 BOMs_SingleLevel.php:870
 #: ContractBOM.php:328 Contracts.php:770 CounterSales.php:2147
@@ -3466,7 +3466,7 @@ msgstr "التالي"
 #: includes/PDFPickingListHeader.php:73 includes/PDFSalesOrder_generic.php:94
 #: includes/PDFStockLocTransferHeader.php:64
 msgid "Item Code"
-msgstr "رمز العنصر"
+msgstr "رمز الصنف"
 
 #: BOMs.php:295 ConfirmDispatch_Invoice.php:330 ContractCosting.php:82
 #: ContractCosting.php:88 Contracts.php:1009 CounterReturns.php:661
@@ -3746,7 +3746,7 @@ msgstr "حدد مكونًا جديدًا لقائمة مكونات الصنف (B
 #: BOMs.php:1024 CounterReturns.php:1617 CounterSales.php:2111
 #: SelectOrderItems.php:1578
 msgid "Select a Stock Category"
-msgstr "حدد فئة الأسهم"
+msgstr "اختر فئة المخزون"
 
 #: BOMs.php:1042
 msgid "Select the stock category to filter by, or choose All to select from all categories"
@@ -3849,7 +3849,7 @@ msgstr "منطقة"
 #: SalesInquiry.php:1236 StockCategorySalesInquiry.php:164 TopItems.php:71
 #: Z_ChangeStockCategory.php:109
 msgid "Stock Category"
-msgstr "فئة الأسهم"
+msgstr "فئة المخزون"
 
 #: COGSGLPostings.php:97 COGSGLPostings.php:192 COGSGLPostings.php:290
 #: Customers.php:511 Customers.php:839 Customers.php:844 DiscountMatrix.php:94
@@ -4440,7 +4440,7 @@ msgstr "على النظام"
 
 #: ConfirmDispatch_Invoice.php:11
 msgid "Confirm Dispatches and Invoice An Order"
-msgstr "تأكيد الإرساليات وفاتورة الطلب"
+msgstr "تأكيد شحن الطلب وإصدار فاتورته"
 
 #: ConfirmDispatch_Invoice.php:35
 msgid "This page can only be opened if an order has been selected Please select an order first from the delivery details screen click on Confirm for invoicing"
@@ -4509,13 +4509,13 @@ msgstr "اسم العميل"
 
 #: ConfirmDispatch_Invoice.php:313
 msgid "Invoice amounts stated in"
-msgstr "مبالغ الفاتورة المذكورة في"
+msgstr "مبالغ الفاتورة بعملة"
 
 #: ConfirmDispatch_Invoice.php:331 PDFOrdersInvoiced.php:250
 #: PDFOrderStatus.php:259 PickingLists.php:330 PrintCustOrder.php:186
 #: Shipments.php:410 Shipments.php:487
 msgid "Ordered"
-msgstr "أمر"
+msgstr "الكمية المطلوبة"
 
 #: ConfirmDispatch_Invoice.php:333 FTP_RadioBeacon.php:80 PickingLists.php:332
 msgid "Already"
@@ -4527,7 +4527,7 @@ msgstr "مرسل"
 
 #: ConfirmDispatch_Invoice.php:334
 msgid "This Dispatch"
-msgstr "هذه الإرسالية"
+msgstr "هذه الشحنة"
 
 #: ConfirmDispatch_Invoice.php:335 CounterReturns.php:664 CounterSales.php:745
 #: Credit_Invoice.php:304 CustomerPurchases.php:91 DeliveryDetails.php:825
@@ -4664,7 +4664,7 @@ msgstr "قد يؤدي تحرير فاتورة الطلب المحدد إلى م�
 #: CounterSales.php:1012 CounterSales.php:1035 PickingLists.php:427
 #: PickingLists.php:450 WorkOrderReceive.php:189
 msgid "Negative Stock Prohibited"
-msgstr "الأسهم السلبية محظورة"
+msgstr "يُمنع وجود مخزون سالب"
 
 #: ConfirmDispatch_Invoice.php:662 CounterSales.php:1031 PickingLists.php:446
 msgid "Could not retrieve the component quantity left at the location once the assembly item on this order is invoiced (for the purposes of checking that stock will not go negative because)"
@@ -5278,13 +5278,13 @@ msgstr "طباعة هذه الفاتورة"
 #: SelectSalesOrder.php:1026 SystemParameters.php:655
 #: reportwriter/languages/en_US/reports.php:301
 msgid "Landscape"
-msgstr "منظر جمالي"
+msgstr "أفقي"
 
 #: ConfirmDispatch_Invoice.php:1733 CounterReturns.php:1584
 #: SelectSalesOrder.php:1026 SystemParameters.php:656
 #: reportwriter/languages/en_US/reports.php:300
 msgid "Portrait"
-msgstr "لَوحَة"
+msgstr "عمودي"
 
 #: ConfirmDispatch_Invoice.php:1735
 msgid "Select another order for invoicing"
@@ -5292,7 +5292,7 @@ msgstr "حدد طلبًا آخر للفوترة"
 
 #: ConfirmDispatch_Invoice.php:1736
 msgid "Sales Order Entry"
-msgstr "إدخال أمر المبيعات"
+msgstr "إدخال أمر بيع"
 
 #: ConfirmDispatch_Invoice.php:1760
 #: api/includes/api_xml-rpc_definition.php:1322
@@ -5447,7 +5447,7 @@ msgstr "البحث عن عناصر المخزون"
 
 #: ContractBOM.php:235
 msgid "Select Stock Category"
-msgstr "حدد فئة الأسهم"
+msgstr "اختر فئة المخزون"
 
 #: ContractBOM.php:261 ContractBOM.php:313 PO_Items.php:1307
 #: SelectCompletedOrder.php:498 SelectCreditItems.php:979
@@ -6122,7 +6122,7 @@ msgstr "حالة العقد"
 
 #: Contracts.php:968 SuppLoginSetup.php:30 WWW_Users.php:43
 msgid "Setup"
-msgstr "يثبت"
+msgstr "الإعداد"
 
 #: Contracts.php:969
 msgid "Quote"
@@ -6352,7 +6352,7 @@ msgstr "لا يمكن تحديد ما إذا كان الجزء الذي سيتم
 #: CounterReturns.php:666 CounterSales.php:748 PricesByCost.php:172
 #: SelectOrderItems.php:1361
 msgid "GP %"
-msgstr "سباق الجائزة الكبرى٪"
+msgstr "هامش الربح الإجمالي (GP٪)"
 
 #: CounterReturns.php:667 CounterSales.php:750 PrintCustTrans.php:449
 #: Tax.php:78 Tax.php:99 Tax.php:171 Tax.php:235 Tax.php:280
@@ -6383,7 +6383,7 @@ msgstr "ضريبة"
 #: SupplierTransInquiry.php:169 SuppTransGLAnalysis.php:116
 #: SuppTransGLAnalysis.php:228 includes/PDFGLJournalHeader.php:21
 msgid "Narrative"
-msgstr "رواية"
+msgstr "البيان"
 
 #: CounterReturns.php:753
 msgid "Return Details"
@@ -6628,7 +6628,7 @@ msgstr "تعذر تحديث العنصر لأنك تحاول ضبط الكمية
 #: InventoryPlanningPrefSupplier.php:58 MaterialsNotUsed.php:39
 #: SelectOrderItems.php:1354 WOCanBeProducedNow.php:56
 msgid "QOH"
-msgstr "جودة الصحة"
+msgstr "الكمية المتاحة (QOH)"
 
 #: CounterSales.php:855 DeliveryDetails.php:800
 msgid "Delivery Details"
@@ -7634,7 +7634,7 @@ msgstr "لا يمكن استرداد العميل المطابق للمعايي�
 
 #: CustItem.php:281 OffersReceived.php:104 PurchData.php:438 Stocks.php:596
 msgid "Stock Item"
-msgstr "عنصر المخزون"
+msgstr "صنف المخزون"
 
 #: CustItem.php:281 PurchData.php:438
 msgid "is not defined in the database"
@@ -7879,13 +7879,13 @@ msgstr "قانوني"
 #: CustLoginSetup.php:243 SuppLoginSetup.php:256 UserSettings.php:162
 #: WWW_Users.php:384 WWW_Users.php:727 includes/header.php:257
 msgid "Theme"
-msgstr "سمة"
+msgstr "المظهر"
 
 #: CustLoginSetup.php:266 Customers.php:638 Customers.php:1017
 #: Customers.php:1027 RevisionTranslations.php:61 SuppLoginSetup.php:280
 #: UserSettings.php:145 WWW_Users.php:385 WWW_Users.php:754
 msgid "Language"
-msgstr "لغة"
+msgstr "اللغة"
 
 #: CustomerAccount.php:7
 msgid "Customer Account"
@@ -8360,11 +8360,11 @@ msgstr "فشل في الترميز الجغرافي"
 
 #: CustomerBranches.php:125 SelectCustomer.php:550 Suppliers.php:459
 msgid "No results found"
-msgstr ""
+msgstr "لم يُعثر على نتائج"
 
 #: CustomerBranches.php:129 SelectCustomer.php:554 Suppliers.php:463
 msgid "Connection failed"
-msgstr ""
+msgstr "فشل الاتصال"
 
 #: CustomerBranches.php:174
 msgid "branch has been updated."
@@ -8641,7 +8641,7 @@ msgstr "سحب المخزون من"
 #: CustomerBranches.php:813 Customers.php:1115 Customers.php:1123
 #: SelectCustomer.php:703
 msgid "Phone Number"
-msgstr "رقم التليفون"
+msgstr "رقم الهاتف"
 
 #: CustomerBranches.php:821 Factors.php:299
 msgid "Fax Number"
@@ -8713,7 +8713,7 @@ msgstr "أدخل أو قم بتحديث الفرع"
 
 #: CustomerInquiry.php:7
 msgid "Customer Inquiry"
-msgstr "استفسار العملاء"
+msgstr "استعلام العملاء"
 
 #: CustomerInquiry.php:17
 msgid "To display the enquiry a customer must first be selected from the customer selection screen"
@@ -9831,7 +9831,7 @@ msgstr "إجمالي المبيعات للشهر"
 
 #: DailySalesInquiry.php:159
 msgid "GP%"
-msgstr "GP٪"
+msgstr "هامش الربح الإجمالي (GP٪)"
 
 #: DailySalesInquiry.php:159
 msgid "Avg Daily Sales"
@@ -9990,7 +9990,7 @@ msgstr "SQL الذي فشل في الحصول على بيانات الفترة �
 
 #: DeliveryDetails.php:14
 msgid "Order Delivery Details"
-msgstr "تفاصيل تسليم الطلب"
+msgstr "تفاصيل تسليم أمر البيع"
 
 #: DeliveryDetails.php:34
 msgid "This page can only be read if an order has been entered"
@@ -10295,7 +10295,7 @@ msgstr "الاقتباس فقط"
 
 #: DeliveryDetails.php:1150
 msgid "Place Order"
-msgstr "وضع النظام"
+msgstr "تأكيد الطلب"
 
 #: DeliveryDetails.php:1151 RecurringSalesOrders.php:515
 msgid "Create Recurring Order"
@@ -10303,7 +10303,7 @@ msgstr "إنشاء أمر متكرر"
 
 #: DeliveryDetails.php:1153
 msgid "Commit Order Changes"
-msgstr "ارتكاب تغييرات الطلب"
+msgstr "حفظ تغييرات الطلب"
 
 #: Departments.php:5 Departments.php:12
 msgid "Departments"
@@ -12324,7 +12324,7 @@ msgstr "في فئة الأصول"
 #: SupplierTenderCreate.php:677 SupplierTenderCreate.php:686
 #: SupplierTenders.php:423 SupplierTenders.php:434
 msgid "Enter partial"
-msgstr "أدخل جزئيا"
+msgstr "أدخل جزءًا من"
 
 #: FixedAssetTransfer.php:64 FixedAssetTransfer.php:66
 msgid "Enter some text that should appear in the fixed asset's description to search for"
@@ -15294,7 +15294,7 @@ msgstr "ستؤدي هذه العملية إلى إنشاء معاملات مصر
 
 #: index.php:44 index.php:71
 msgid "Menu Options"
-msgstr ""
+msgstr "خيارات القائمة"
 
 #: index.php:48
 msgid "View or Amend outstanding offers"
@@ -15344,7 +15344,7 @@ msgstr "تكامل تخطيط موارد المؤسسات"
 #: index.php:160 SelectCustomer.php:154 SelectProduct.php:60
 #: SelectSupplier.php:141
 msgid "Inquiries and Reports"
-msgstr "الاستفسارات والتقارير"
+msgstr "الاستعلامات والتقارير"
 
 #: index.php:187
 msgid "Inventory Setup"
@@ -15352,7 +15352,7 @@ msgstr "إعداد المخزون"
 
 #: index.php:189
 msgid "Maintain types"
-msgstr "الحفاظ على أنواع"
+msgstr "إدارة الأنواع"
 
 #: index.php:189
 msgid "Maintain Types"
@@ -15364,50 +15364,50 @@ msgstr "الشيكات المصرفية"
 
 #: index.php:227 reportwriter/languages/en_US/reports.php:255
 msgid "Collection Letters"
-msgstr "رسائل الجمع"
+msgstr "خطابات التحصيل"
 
 #: index.php:227 reportwriter/languages/en_US/reports.php:258
 msgid "Customer Statements"
-msgstr "بيانات العملاء"
+msgstr "كشوف حسابات العملاء"
 
 #: index.php:227 reportwriter/languages/en_US/reports.php:254
 msgid "Bank Deposit Slips"
-msgstr "قسائم الإيداع البنكي"
+msgstr "إيصالات الإيداع البنكي"
 
 #: index.php:227 reportwriter/languages/en_US/reports.php:259
 msgid "Invoices and Packing Slips"
-msgstr "الفواتير وقسائم التعبئة"
+msgstr "الفواتير وقوائم التعبئة"
 
 #: index.php:227 reportwriter/languages/en_US/reports.php:256
 msgid "Labels - Customer"
-msgstr "التسميات - العميل"
+msgstr "ملصقات العملاء"
 
 #: index.php:227 reportwriter/languages/en_US/reports.php:263
 msgid "Labels - Vendor"
-msgstr "التسميات - البائع"
+msgstr "ملصقات الموردين"
 
 #: index.php:227 PO_SelectPurchOrder.php:11 SelectCompletedOrder.php:524
 #: SupplierCredit.php:203 SupplierCredit.php:299 SupplierInvoice.php:550
 #: SupplierInvoice.php:628 reportwriter/languages/en_US/reports.php:260
 msgid "Purchase Orders"
-msgstr "طلبات الشراء"
+msgstr "أوامر الشراء"
 
 #: index.php:227 reportwriter/languages/en_US/reports.php:257
 msgid "Customer Quotes"
-msgstr "اقتباسات العملاء"
+msgstr "عروض أسعار العملاء"
 
 #: index.php:227 reportwriter/languages/en_US/reports.php:262
 msgid "Sales Receipts"
-msgstr "إيصالات المبيعات"
+msgstr "مقبوضات المبيعات"
 
 #: index.php:227 SelectCompletedOrder.php:525
 #: reportwriter/languages/en_US/reports.php:261
 msgid "Sales Orders"
-msgstr "أوامر المبيعات"
+msgstr "أوامر البيع"
 
 #: index.php:227 reportwriter/languages/en_US/reports.php:250
 msgid "Miscellaneous"
-msgstr "متنوع"
+msgstr "متفرقات"
 
 #: index.php:233 reportwriter/install/ReportListForm.php:14
 #: reportwriter/install/ReportListLinks.php:14
@@ -15854,7 +15854,7 @@ msgstr "اختيار الأسهم"
 #: SupplierPriceList.php:24 SupplierTenderCreate.php:658
 #: SupplierTenders.php:403 TopItems.php:232
 msgid "In Stock Category"
-msgstr "في فئة الأسهم"
+msgstr "ضمن فئة المخزون"
 
 #: InternalStockRequest.php:364 SelectOrderItems.php:740
 msgid "Order Item description has been used in search"
@@ -17905,7 +17905,7 @@ msgstr "لا توجد عروض معلقة يحق لك التعامل معها"
 #: OffersReceived.php:43 OffersReceived.php:49
 #: SupplierGRNAndInvoiceInquiry.php:16 SupplierPriceList.php:406
 msgid "Select Supplier"
-msgstr "حدد المورد"
+msgstr "اختيار المورد"
 
 #: OffersReceived.php:47 PO_Header.php:540 PO_Header.php:1068
 #: PurchaseByPrefSupplier.php:305 PurchData.php:359
@@ -18969,7 +18969,7 @@ msgstr "يجب عليك أولاً تحديد علامة تبويب المصرو
 #: PcAuthorizeCash.php:41 PcAuthorizeExpenses.php:42 SuppLoginSetup.php:29
 #: WWW_Users.php:42 reportwriter/languages/en_US/reports.php:248
 msgid "Petty Cash"
-msgstr "المصروفات النثرية"
+msgstr "النقدية النثرية"
 
 #: PcAuthorizeCash.php:47 PcAuthorizeExpenses.php:49 PcReportTab.php:337
 msgid "Petty Cash Tab"
@@ -20168,7 +20168,7 @@ msgstr "سعر البيع"
 
 #: PDFLowGP.php:87 PDFLowGP.php:88
 msgid "GP"
-msgstr "جي بي"
+msgstr "إجمالي الربح (GP)"
 
 #: PDFLowGP.php:142 PDFSellThroughSupportClaim.php:175
 msgid "Sales With Low GP"
@@ -20196,7 +20196,6 @@ msgid "Sales Made To"
 msgstr "المبيعات المقدمة إلى"
 
 #: PDFLowGP.php:180
-#, php-format
 msgid "Show sales with GP % below"
 msgstr "إظهار المبيعات مع GP٪ أدناه"
 
@@ -22151,7 +22150,7 @@ msgstr "حدد رقم طلب الشراء المراد طباعته قبل ال�
 
 #: PO_PDFPurchOrder.php:22 PO_PDFPurchOrder.php:119
 msgid "Purchase Order Inquiry"
-msgstr "الاستعلام عن أمر الشراء"
+msgstr "استعلام أوامر الشراء"
 
 #: PO_PDFPurchOrder.php:39
 msgid "Print Purchase Order Number"
@@ -24926,7 +24925,7 @@ msgstr "تعذر استرداد اسم المورد لـ"
 #: SalesTopCustomersInquiry.php:212 SalesTopItemsInquiry.php:227
 #: SelectSalesOrder.php:428 WWW_Users.php:34
 msgid "Sales"
-msgstr "مبيعات"
+msgstr "المبيعات"
 
 #: ReverseGRN.php:31
 msgid "Reverse Goods Received from"
@@ -25924,7 +25923,7 @@ msgstr "النسبة المئوية للعمولة التي سيتم تطبيق�
 
 #: SalesCommissionReports.php:5
 msgid "Sales Commission Reports"
-msgstr "تقارير عمولة المبيعات"
+msgstr "تقارير عمولات المبيعات"
 
 #: SalesCommissionReports.php:65 SalesCommissionStatements.php:65
 msgid "Commission ID"
@@ -26260,7 +26259,7 @@ msgstr "أمر المبيعات"
 
 #: SalesInquiry.php:1093
 msgid "Quotation"
-msgstr "اقتباس"
+msgstr "عرض سعر"
 
 #: SalesInquiry.php:1112
 msgid "Only Applies To Invoice Date Type"
@@ -26669,7 +26668,7 @@ msgstr "أي فئة الأصول"
 
 #: SelectAsset.php:79
 msgid "Enter partial description"
-msgstr "أدخل الوصف الجزئي"
+msgstr "أدخل جزءًا من الوصف"
 
 #: SelectAsset.php:112
 msgid "Enter partial asset code"
@@ -26980,7 +26979,7 @@ msgstr "البحث عن العملاء"
 
 #: SelectCustomer.php:15 TopItems.php:70 includes/PDFTopItemsHeader.php:29
 msgid "Customers"
-msgstr "عملاء"
+msgstr "العملاء"
 
 #: SelectCustomer.php:136
 msgid "The customer name requested cannot be retrieved because"
@@ -26988,7 +26987,7 @@ msgstr "لا يمكن استرداد اسم العميل المطلوب بسبب
 
 #: SelectCustomer.php:149
 msgid "Select a menu option to operate using this customer"
-msgstr "اختر a menu option to operate using this customer"
+msgstr "اختر أحد خيارات القائمة لتنفيذ إجراء على هذا العميل"
 
 #: SelectCustomer.php:154
 msgid "Customer Inquiries"
@@ -26996,7 +26995,7 @@ msgstr "استفسارات العملاء"
 
 #: SelectCustomer.php:157
 msgid "Customer Transaction Inquiries"
-msgstr "الاستعلامات عن معاملات العملاء"
+msgstr "استعلامات معاملات العملاء"
 
 #: SelectCustomer.php:160
 msgid "Customer Account statement on screen"
@@ -27048,7 +27047,7 @@ msgstr ""
 
 #: SelectCustomer.php:196
 msgid "Enter a Receipt From This Customer"
-msgstr "Enter a Receipt From This عميل"
+msgstr "تسجيل مقبوضات من هذا العميل"
 
 #: SelectCustomer.php:200
 msgid "Create a Counter Sale for this Customer"
@@ -27458,11 +27457,11 @@ msgstr "البحث عن عناصر الطلب"
 
 #: SelectOrderItems.php:1576
 msgid "Search Stock Items"
-msgstr "البحث عن عناصر المخزون"
+msgstr "البحث عن أصناف المخزون"
 
 #: SelectOrderItems.php:1626
 msgid "Raw material flag"
-msgstr "علم المواد الخام"
+msgstr "إظهار المواد الخام"
 
 #: SelectOrderItems.php:1628
 msgid "If checked, Raw material will be shown on search result"
@@ -28172,7 +28171,7 @@ msgstr "تكوين تسجيل دخول المورد"
 #: SelectSupplier.php:208 SelectSupplier.php:209
 #: SupplierBalsAtPeriodEnd.php:148 Suppliers.php:328
 msgid "Suppliers"
-msgstr "الموردين"
+msgstr "الموردون"
 
 #: SelectSupplier.php:220 SupplierTenderCreate.php:541
 msgid "Search for Suppliers"
@@ -29781,7 +29780,7 @@ msgstr "هل أنت متأكد من رغبتك في حذف هذه الخاصية
 
 #: StockCategorySalesInquiry.php:5 StockCategorySalesInquiry.php:13
 msgid "Sales By Category By Item Inquiry"
-msgstr "المبيعات حسب الفئة حسب الاستفسار عن السلعة"
+msgstr "استعلام المبيعات حسب الفئة والصنف"
 
 #: StockCategorySalesInquiry.php:14
 msgid "Select the parameters for the inquiry"
@@ -30969,7 +30968,7 @@ msgstr "تعذر إدراج سجل إلغاء النقل بسبب"
 
 #: StockMovements.php:5
 msgid "Stock Movements"
-msgstr "تحركات الأسهم"
+msgstr "حركات المخزون"
 
 #: StockMovements.php:26 StockStatus.php:52 StockUsage.php:59
 #: WhereUsedInquiry.php:32
@@ -32575,7 +32574,7 @@ msgstr "رقم طلب الشراء"
 
 #: SupplierInquiry.php:7
 msgid "Supplier Inquiry"
-msgstr "استعلام عن المورد"
+msgstr "استعلام المورد"
 
 #: SupplierInquiry.php:19
 msgid "To display the enquiry a Supplier must first be selected from the Supplier selection screen"
@@ -33534,7 +33533,7 @@ msgstr "يجب أولاً تحديد المورد قبل أن يتم تحديد 
 #: SuppLoginSetup.php:22 WWW_Users.php:35
 #: reportwriter/languages/en_US/reports.php:243
 msgid "Receivables"
-msgstr "المستحقات"
+msgstr "الذمم المدينة"
 
 #: SuppLoginSetup.php:23 WWW_Users.php:37
 #: reportwriter/languages/en_US/reports.php:241
@@ -33543,7 +33542,7 @@ msgstr "الذمم الدائنة"
 
 #: SuppLoginSetup.php:24
 msgid "Purchasing"
-msgstr "شراء"
+msgstr "المشتريات"
 
 #: SuppLoginSetup.php:26 WWW_Users.php:39
 #: reportwriter/languages/en_US/reports.php:245
@@ -33553,7 +33552,7 @@ msgstr "تصنيع"
 #: SuppLoginSetup.php:28 WWW_Users.php:41
 #: reportwriter/languages/en_US/reports.php:247
 msgid "Asset Manager"
-msgstr "مدير الأصول"
+msgstr "إدارة الأصول"
 
 #: SuppLoginSetup.php:104
 msgid "A new supplier login has been created"
@@ -36400,7 +36399,7 @@ msgstr "تحرير إعدادات المستخدم"
 
 #: UserSettings.php:139
 msgid "Maximum Number of Records to Display"
-msgstr "الحد الأقصى لعدد السجلات المراد عرضها"
+msgstr "الحد الأقصى لعدد السجلات المعروضة"
 
 #: UserSettings.php:188
 msgid "New Password"
@@ -37482,7 +37481,7 @@ msgstr "المشتريات"
 
 #: WWW_Users.php:44
 msgid "Utilities"
-msgstr "المرافق"
+msgstr "الأدوات المساعدة"
 
 #: WWW_Users.php:47
 msgid "Display Sales module"
@@ -47419,7 +47418,7 @@ msgstr ""
 
 #: reportwriter/languages/en_US/reports.php:91
 msgid "Reports"
-msgstr ""
+msgstr "التقارير"
 
 #: reportwriter/languages/en_US/reports.php:94
 msgid "Second"
@@ -50052,71 +50051,11 @@ msgstr ""
 #~ msgid "kwamoja"
 #~ msgstr "kwamoja"
 
-#~ msgid "New Sales Order or Quotation"
-#~ msgstr "طلب مبيعات جديد أو عرض أسعار"
-
-#~ msgid "Enter Counter Sales"
-#~ msgstr "أدخل مبيعات العداد"
-
-#~ msgid "Enter Counter Returns"
-#~ msgstr "أدخل إرجاعات العداد"
-
-#~ msgid "Generate/Print Picking Lists"
-#~ msgstr "إنشاء/طباعة قوائم الانتقاء"
-
-#~ msgid "Outstanding Sales Orders/Quotations"
-#~ msgstr "أوامر المبيعات / عروض الأسعار المعلقة"
-
-#~ msgid "Special Order"
-#~ msgstr "أمر خاص"
-
-#~ msgid "Recurring Order Template"
-#~ msgstr "نموذج الطلب المتكرر"
-
-#~ msgid "Process Recurring Orders"
-#~ msgstr "معالجة الطلبات المتكررة"
-
-#~ msgid "Maintain Picking Lists"
-#~ msgstr "الحفاظ على قوائم الانتقاء"
-
-#~ msgid "Sales Order Inquiry"
-#~ msgstr "الاستعلام عن أمر المبيعات"
-
 #~ msgid "Print Price Lists"
 #~ msgstr "طباعة قوائم الأسعار"
 
-#~ msgid "Orders Invoiced Reports"
-#~ msgstr "تقارير فواتير الطلبات"
-
-#~ msgid "Sales By Sales Type Inquiry"
-#~ msgstr "المبيعات حسب نوع المبيعات الاستعلام"
-
-#~ msgid "Sales By Category Inquiry"
-#~ msgstr "الاستعلام عن المبيعات حسب الفئة"
-
 #~ msgid "Sales Analysis Reports"
 #~ msgstr "تقارير تحليل المبيعات"
-
-#~ msgid "Sales Graphs"
-#~ msgstr "الرسوم البيانية للمبيعات"
-
-#~ msgid "Top Sellers Inquiry"
-#~ msgstr "الاستفسار عن كبار البائعين"
-
-#~ msgid "Order Delivery Differences Report"
-#~ msgstr "تقرير فروق تسليم الطلب"
-
-#~ msgid "Sales Order Detail Or Summary Inquiries"
-#~ msgstr "تفاصيل أمر المبيعات أو الاستفسارات الموجزة"
-
-#~ msgid "Top Customers Inquiry"
-#~ msgstr "استفسار عن كبار العملاء"
-
-#~ msgid "Worst Sales Items Report"
-#~ msgstr "تقرير أسوأ الأصناف المبيعات"
-
-#~ msgid "Sales With Low Gross Profit Report"
-#~ msgstr "تقرير المبيعات ذات الربح الإجمالي المنخفض"
 
 #~ msgid "Create Contract"
 #~ msgstr "إنشاء العقد"
@@ -50159,9 +50098,6 @@ msgstr ""
 
 #~ msgid "Supplier Balances At A Prior Month End"
 #~ msgstr "أرصدة الموردين في نهاية الشهر السابق"
-
-#~ msgid "Supplier Transaction Inquiries"
-#~ msgstr "الاستعلامات عن معاملات الموردين"
 
 #~ msgid "Add Supplier"
 #~ msgstr "إضافة مورد"
@@ -50840,3 +50776,92 @@ msgstr ""
 
 #~ msgid "Database changes to process regular payments"
 #~ msgstr "تغييرات قاعدة البيانات لمعالجة المدفوعات العادية"
+
+
+#: sql/updates/5.php:35
+msgid "New Sales Order or Quotation"
+msgstr "إنشاء أمر بيع أو عرض سعر"
+
+#: sql/updates/5.php:36
+msgid "Enter Counter Sales"
+msgstr "تسجيل مبيعات نقطة البيع"
+
+#: sql/updates/5.php:37
+msgid "Enter Counter Returns"
+msgstr "تسجيل مرتجعات نقطة البيع"
+
+#: sql/updates/5.php:38
+msgid "Generate/Print Picking Lists"
+msgstr "إنشاء/طباعة قوائم التجهيز"
+
+#: sql/updates/5.php:39
+msgid "Outstanding Sales Orders/Quotations"
+msgstr "أوامر البيع وعروض الأسعار غير المكتملة"
+
+#: sql/updates/5.php:40
+msgid "Special Order"
+msgstr "طلب خاص"
+
+#: sql/updates/5.php:41
+msgid "Recurring Order Template"
+msgstr "قالب الطلب الدوري"
+
+#: sql/updates/5.php:42
+msgid "Process Recurring Orders"
+msgstr "معالجة الطلبات الدورية"
+
+#: sql/updates/5.php:43
+msgid "Maintain Picking Lists"
+msgstr "إدارة قوائم التجهيز"
+
+#: sql/updates/5.php:45
+msgid "Sales Order Inquiry"
+msgstr "استعلام أوامر البيع"
+
+#: sql/updates/5.php:48
+msgid "Orders Invoiced Reports"
+msgstr "تقارير الأوامر المفوترة"
+
+#: sql/updates/5.php:50
+msgid "Sales By Sales Type Inquiry"
+msgstr "استعلام المبيعات حسب نوع البيع"
+
+#: sql/updates/5.php:51
+msgid "Sales By Category Inquiry"
+msgstr "استعلام المبيعات حسب الفئة"
+
+#: sql/updates/5.php:54
+msgid "Sales Graphs"
+msgstr "رسوم بيانية للمبيعات"
+
+#: sql/updates/5.php:55
+msgid "Top Sellers Inquiry"
+msgstr "استعلام الأصناف الأكثر مبيعًا"
+
+#: sql/updates/5.php:56
+msgid "Order Delivery Differences Report"
+msgstr "تقرير فروقات تسليم الطلبات"
+
+#: sql/updates/5.php:58
+msgid "Sales Order Detail Or Summary Inquiries"
+msgstr "استعلامات تفاصيل أو ملخص أوامر البيع"
+
+#: sql/updates/5.php:59
+msgid "Top Sales Items Report"
+msgstr "تقرير الأصناف الأعلى مبيعًا"
+
+#: sql/updates/5.php:60
+msgid "Top Customers Inquiry"
+msgstr "استعلام العملاء الأعلى شراءً"
+
+#: sql/updates/5.php:61
+msgid "Worst Sales Items Report"
+msgstr "تقرير الأصناف الأقل مبيعًا"
+
+#: sql/updates/5.php:62
+msgid "Sales With Low Gross Profit Report"
+msgstr "تقرير المبيعات منخفضة هامش الربح"
+
+#: sql/updates/5.php:100
+msgid "Supplier Transaction Inquiries"
+msgstr "استعلامات معاملات الموردين"
