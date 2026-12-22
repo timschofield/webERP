@@ -94,7 +94,7 @@ if (!isset($_POST['ContainingText'])){
 // Show the text
 echo '<field>
 		<label for="ContainingText">' . __('Containing text') . ':</label>
-		<input type="text" name="ContainingText" size="20" maxlength="20" value="'. $_POST['ContainingText'] . '" />
+		<input tabindex="5" type="text" name="ContainingText" size="20" maxlength="20" value="'. $_POST['ContainingText'] . '" />
 	</field>';
 
 // **NEW: Add Chronological Sort selector**
@@ -103,7 +103,7 @@ if (!isset($_POST['ChronologicalSort'])){
 }
 echo '<field>
 		<label for="ChronologicalSort">' . __('Chronological Sort') . '</label>
-		<select tabindex="5" name="ChronologicalSort">
+		<select tabindex="6" name="ChronologicalSort">
 			<option value="ASC"' . ($_POST['ChronologicalSort'] == 'ASC' ? ' selected="selected"' : '') . '>' . __('Forward (Oldest First)') . '</option>
 			<option value="DESC"' . ($_POST['ChronologicalSort'] == 'DESC' ? ' selected="selected"' : '') . '>' . __('Reverse (Newest First)') . '</option>
 		</select>
@@ -111,7 +111,7 @@ echo '<field>
 
 echo '</fieldset>
 	<div class="centre">
-		<input tabindex="6" type="submit" name="View" value="' . __('View') . '" />
+		<input tabindex="7" type="submit" name="View" value="' . __('View') . '" />
 	</div>
 	</form>';
 

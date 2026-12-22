@@ -37,7 +37,7 @@ echo '<fieldset>
 
 echo FieldToSelectOneDate('FromDate', FormatDateForSQL($_POST['FromDate']), __('From Date'), '', '', '1', true, true);
 echo FieldToSelectOneDate('ToDate', FormatDateForSQL($_POST['ToDate']), __('To Date'), '', '', '2', true, false);
-echo FieldToSelectOneUser('SelectedUser', isset($_POST['SelectedUser']) ? $_POST['SelectedUser'] : 'All', __('User ID'), '', '', '3', true, false);
+echo FieldToSelectOneUser('SelectedUser', isset($_POST['SelectedUser']) ? $_POST['SelectedUser'] : 'All', __('User ID'), '', '', true, '3', false, false);
 echo FieldToSelectOneText('ContainingText', $_POST['ContainingText'], 80, 80, __('Containing text'), '', '', '4', false, false);
 echo FieldToSelectFromTwoOptions('No', __('Summary Report'), 
                                 'Yes', __('Detailed Report'), 
