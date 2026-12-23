@@ -16,6 +16,8 @@ if (isset($_POST['ToDate'])) {
 // Reports being generated in HTML, PDF and CSV/EXCEL format
 if (isset($_POST['submit']) or isset($_POST['PrintPDF']) or isset($_POST['Spreadsheet'])) {
 
+	$DateFrom = FormatDateForSQL($_POST['FromDate']);
+	$DateTo = FormatDateForSQL($_POST['ToDate']);
 	$DisposalSQL = '';
 	if ($_POST['DisposalStatus'] == 'ALL') {
 		$DisposalSQL .= " AND (fixedassets.disposaldate = '1000-01-01'
@@ -28,8 +30,6 @@ if (isset($_POST['submit']) or isset($_POST['PrintPDF']) or isset($_POST['Spread
 		$DisposalSQL .= ' AND disposaldate != "1000-01-01"';
 	}
 
-	$DateFrom = FormatDateForSQL($_POST['FromDate']);
-	$DateTo = FormatDateForSQL($_POST['ToDate']);
 	$SQL = "SELECT fixedassets.assetid,
 					fixedassets.description,
 					fixedassets.longdescription,

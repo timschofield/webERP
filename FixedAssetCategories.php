@@ -71,7 +71,7 @@ if (isset($_POST['submit'])) {
 		$InputError=1;
 	}
 
-	if (isset($SelectedCategory) AND $InputError != 1) {
+	if (isset($SelectedCategory) and $InputError != 1) {
 
 		/*SelectedCategory could also exist if submit had not been clicked this code
 		would not run in this case cos submit is false of course  see the
@@ -238,7 +238,7 @@ if (isset($SelectedCategory) and !isset($_POST['submit'])) {
 			</field>';
 }
 
-//SQL to poulate account selection boxes
+//SQL to populate account selection boxes
 $SQL = "SELECT accountcode,
 				 accountname
 		FROM chartmaster INNER JOIN accountgroups

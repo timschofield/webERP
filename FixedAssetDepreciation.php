@@ -83,7 +83,9 @@ if (Date1GreaterThanDate2($_POST['ProcessDate'],date($_SESSION['DefaultDateForma
 	prnMsg(__('No depreciation will be committed as the processing date is beyond the current date. The depreciation run can only be run for periods prior to today'),'warn');
 	$InputError =true;
 }
-if (isset($_POST['CommitDepreciation']) AND $InputError==false){
+$TransNo = null;
+$PeriodNo = null;
+if (isset($_POST['CommitDepreciation']) and $InputError==false){
 	DB_Txn_Begin();
 	$TransNo = GetNextTransNo(44);
 	$PeriodNo = GetPeriod($_POST['ProcessDate']);
@@ -174,8 +176,8 @@ while ($AssetRow=DB_fetch_array($AssetsResult)) {
 	$TotalDepn += $NewDepreciation;
 
 	if (isset($_POST['CommitDepreciation'])
-		AND $NewDepreciation != 0
-		AND $InputError == false){
+		and $NewDepreciation != 0
+		and $InputError == false){
 
 		//debit depreciation expense
 		$SQL = "INSERT INTO gltrans (type,
@@ -260,7 +262,7 @@ echo '</table>
 		<hr />
 		<br />';
 
-if (isset($_POST['CommitDepreciation']) AND $InputError == false){
+if (isset($_POST['CommitDepreciation']) and $InputError == false){
 	DB_Txn_Commit();
 	prnMsg(__('Depreciation') . ' ' . $TransNo . ' ' . __('has been successfully entered'),'success');
 	unset($_POST['ProcessDate']);
