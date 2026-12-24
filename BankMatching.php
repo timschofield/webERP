@@ -66,10 +66,17 @@ if (isset($_POST['Update']) AND $_POST['RowCounter']>1) {
 			$ErrMsg =  __('Could not match off this payment because');
 			$Result = DB_query($SQL, $ErrMsg);
 
+		} elseif (isset($_POST['AmtClear_' . $Counter])
+					and (is_array($_POST['AmtClear_' . $Counter])
+						or (trim($_POST['AmtClear_' . $Counter]) != ''
+							and !is_numeric(filter_number_format($_POST['AmtClear_' . $Counter]))))) {
+			prnMsg(__('The amount to clear must be a number'), 'error');
 		} elseif ((isset($_POST['AmtClear_' . $Counter])
+					AND is_numeric(filter_number_format($_POST['AmtClear_' . $Counter]))
 					AND filter_number_format($_POST['AmtClear_' . $Counter])<0
 					AND $Type=='Payments')
 					OR ($Type=='Receipts' AND isset($_POST['AmtClear_' . $Counter])
+					AND is_numeric(filter_number_format($_POST['AmtClear_' . $Counter]))
 					AND filter_number_format($_POST['AmtClear_' . $Counter])>0)) {
 
 			/*if the amount entered was numeric and negative for a payment or positive for a receipt */

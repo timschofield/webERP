@@ -11,6 +11,20 @@ include(__DIR__ . '/includes/StockFunctions.php');
 
 //check if input already
 if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
+	if (!isset($_POST['Sequence']) or !in_array($_POST['Sequence'], ['totalinvoiced', 'valuesales'], true)
+		or !isset($_POST['NumberOfTopItems']) or !is_string($_POST['NumberOfTopItems'])) {
+		include(__DIR__ . '/includes/header.php');
+		prnMsg(__('Invalid report criteria'), 'error');
+		include(__DIR__ . '/includes/footer.php');
+		exit();
+	}
+	$NumberOfTopItems = filter_number_format($_POST['NumberOfTopItems']);
+	if (!ctype_digit($NumberOfTopItems) or (int)$NumberOfTopItems <= 0) {
+		include(__DIR__ . '/includes/header.php');
+		prnMsg(__('The number of top items must be a positive integer'), 'error');
+		include(__DIR__ . '/includes/footer.php');
+		exit();
+	}
 	// everything below here to view NumberOfTopItems items sale on selected location
 	$FromDate = FormatDateForSQL(DateAdd(date($_SESSION['DefaultDateFormat']),'d', -filter_number_format($_POST['NumberOfDays'])));
 
@@ -46,7 +60,7 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 
 	$SQL = $SQL . "	GROUP BY salesorderdetails.stkcode
 					ORDER BY `" . $_POST['Sequence'] . "` DESC
-					LIMIT " . filter_number_format($_POST['NumberOfTopItems']);
+					LIMIT " . (int)$NumberOfTopItems;
 
 	$Result = DB_query($SQL);
 
