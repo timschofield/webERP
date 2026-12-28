@@ -132,8 +132,7 @@ if ($NoOfGRNs > 0) {
 		$OurUnitsQuantity = locale_number_format($MyRow['qtyrecd'], $DecimalPlaces);
 		$DeliveryDate = ConvertSQLDate($MyRow['deliverydate']);
 
-		$HTML .= '
-			<tr>
+		$HTML .= '<tr>
 				<td>' . htmlspecialchars($MyRow['itemcode']) . '</td>
 				<td>' . htmlspecialchars($MyRow['itemdescription']) . '</td>
 				<td>' . htmlspecialchars($DeliveryDate) . '</td>
@@ -160,8 +159,7 @@ if ($NoOfGRNs > 0) {
 					AND stockmoves.transno='" . $GRNNo . "'";
 			$GetStockMoveResult = DB_query($SQL, __('Could not retrieve the stock movement reference number which is required in order to retrieve details of the serial items that came in with this GRN'));
 			while ($SerialStockMoves = DB_fetch_array($GetStockMoveResult)) {
-				$HTML .= '
-					<tr>
+				$HTML .= '<tr>
 						<td colspan="2">' . __('Lot/Serial:') . ' ' . htmlspecialchars($SerialStockMoves['serialno']) . '</td>
 						<td class="right">' . htmlspecialchars($SerialStockMoves['moveqty']) . '</td>
 						<td colspan="4"></td>
@@ -171,8 +169,7 @@ if ($NoOfGRNs > 0) {
 		}
 	}
 
-	$HTML .= '
-		</tbody>
+	$HTML .= '</tbody>
 	</table>
 	<br>
 	<table>

@@ -101,8 +101,7 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 		}
 		$i++;
 
-		$HTML .= '
-			<tr class="' . $rowClass . '">
+		$HTML .= '<tr class="' . $rowClass . '">
 				<td>' . htmlspecialchars($MyRow['part']) . '</td>
 				<td>' . htmlspecialchars($MyRow['description']) . '</td>
 				<td class="right">' . htmlspecialchars($MyRow['orderno']) . '</td>

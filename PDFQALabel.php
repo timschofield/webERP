@@ -62,8 +62,7 @@ if ($NoOfGRNs > 0) {
 					AND stockmoves.transno='" . $GRNNo . "'";
 			$GetStockMoveResult = DB_query($SQL, __('Could not retrieve the stock movement reference number which is required in order to retrieve details of the serial items that came in with this GRN'));
 			while ($SerialStockMoves = DB_fetch_array($GetStockMoveResult)) {
-				$HTML .= '
-					<table style="width:100%; font-family:Arial, sans-serif; page-break-after:always; border-collapse:collapse;">
+				$HTML .= '<table style="width:100%; font-family:Arial, sans-serif; page-break-after:always; border-collapse:collapse;">
 						<tr><img src="' . $_SESSION['LogoFile'] . '" style="width:200px; height:' . $FormDesign->logo->height . 'px;" /></td></tr>
 						<tr><td><strong>Item:</strong></td><td>' . htmlspecialchars($MyRow['itemcode']) . '</td></tr>
 						<tr><td><strong>Description:</strong></td><td>' . htmlspecialchars($MyRow['itemdescription']) . '</td></tr>
@@ -77,8 +76,7 @@ if ($NoOfGRNs > 0) {
 			}
 		}
 		else { /* non-controlled item labels */
-			$HTML .= '
-				<table style="width:100%; font-family:Arial, sans-serif; page-break-after:always; border-collapse:collapse;">
+			$HTML .= '<table style="width:100%; font-family:Arial, sans-serif; page-break-after:always; border-collapse:collapse;">
 					<tr><img src="' . $_SESSION['LogoFile'] . '" style="width:200px; height:' . $FormDesign->logo->height . 'px;" /></td></tr>
 					<tr><td><strong>Item:</strong></td><td>' . htmlspecialchars($MyRow['itemcode']) . '</td></tr>
 					<tr><td><strong>Description:</strong></td><td>' . htmlspecialchars($MyRow['itemdescription']) . '</td></tr>

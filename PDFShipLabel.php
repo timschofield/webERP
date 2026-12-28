@@ -258,8 +258,7 @@ if (isset($NoOfLabels) && $NoOfLabels > 0) {
 		$companyAddress5 = $_SESSION['CompanyRecord']['regoffice5'] ?? '';
 		$companyAddress6 = $_SESSION['CompanyRecord']['regoffice6'] ?? '';
 
-		$HTMLLabels .= '
-		<div style="page-break-after: always; border: 1px solid #333; padding: 12px; font-family: Arial, sans-serif;">
+		$HTMLLabels .= '<div style="page-break-after: always; border: 1px solid #333; padding: 12px; font-family: Arial, sans-serif;">
 			<table style="width:100%; border:none;">
 				<tr>
 					<td style="width:40%; vertical-align:top;">';

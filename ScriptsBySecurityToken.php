@@ -3,6 +3,7 @@
 require(__DIR__ . '/includes/session.php');
 
 include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
+include_once(__DIR__ . '/includes/ReportMarkup.php');
 
 if (isset($_POST['PrintPDF']) or isset($_POST['Spreadsheet']) or isset($_POST['View'])) {
 
@@ -41,24 +42,8 @@ if (isset($_POST['PrintPDF']) or isset($_POST['Spreadsheet']) or isset($_POST['V
 		exit();
 	}
 
-	$HTML = '';
-
-	if (isset($_POST['PrintPDF'])) {
-		$HTML .= '<html>
-					<head>';
-		$HTML .= '<link href="css/reports.css" rel="stylesheet" type="text/css" />
-				<div class="footer fixed-section">
-					<div class="right">
-						<span class="page-number">Page </span>
-					</div>
-				</div>';
-	}
-
-	$HTML .= '<meta name="author" content="WebERP " . $Version">
-			<meta name="Creator" content="webERP https://www.weberp.org">
-			</head>
-			<body>
-				<div class="centre" id="ReportHeader">
+	$HTML = ReportOpeningMarkup(isset($_POST['PrintPDF']));
+	$HTML .= '<div class="centre" id="ReportHeader">
 					' . $_SESSION['CompanyRecord']['coyname'] . '<br />
 					' . __('Scripts by Security Token Report') . '<br />
 					' . __('Printed') . ': ' . date($_SESSION['DefaultDateFormat']) . '<br />

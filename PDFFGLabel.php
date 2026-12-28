@@ -125,8 +125,7 @@ if ($NoOfLabels > 0) {
 		$CheckControlledResult = DB_query($SQL, '<br />' . __('Could not determine if the item was controlled or not because') . ' ');
 		$ControlledRow = DB_fetch_row($CheckControlledResult);
 		// Build HTML for each label
-		$HTML .= '
-		<div style="width: 100%; font-family: Arial, sans-serif; border: 1px solid #000; margin-bottom: 24px; padding: 12px;">
+		$HTML .= '<div style="width: 100%; font-family: Arial, sans-serif; border: 1px solid #000; margin-bottom: 24px; padding: 12px;">
 			<div style="text-align: center;">
 			</div>
 			<div style="margin-top: 10px;">
@@ -145,8 +144,7 @@ if ($NoOfLabels > 0) {
 		if ($ControlledRow[0] == 1) {
 			$HTML .= '<strong>Lot:</strong> ' . $MyArray[$i]['serialno'] . '<br />';
 		}
-		$HTML .= '
-			</div>
+		$HTML .= '</div>
 		</div>';
 		if ($i < $NoOfLabels) {
 			$HTML .= $pageBreak;

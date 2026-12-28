@@ -5,6 +5,7 @@
 require(__DIR__ . '/includes/session.php');
 
 include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
+include_once(__DIR__ . '/includes/ReportMarkup.php');
 
 $ViewTopic = 'ARReports';
 $BookMark = 'CustomerListing';
@@ -235,23 +236,7 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 	  exit();
 	}
 
-	$HTML = '';
-
-	if (isset($_POST['PrintPDF'])) {
-		$HTML .= '<html>
-					<head>';
-		$HTML .= '<link href="css/reports.css" rel="stylesheet" type="text/css" />
-				<div class="footer fixed-section">
-					<div class="right">
-						<span class="page-number">Page </span>
-					</div>
-				</div>';
-	}
-
-	$HTML .= '<meta name="author" content="WebERP " . $Version">
-					<meta name="Creator" content="webERP https://www.weberp.org">
-				</head>
-				<body>';
+	$HTML = ReportOpeningMarkup(isset($_POST['PrintPDF']));
 
 	$Heading = __('Customers List for'). ' ';
 

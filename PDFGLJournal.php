@@ -3,6 +3,7 @@
 require(__DIR__ . '/includes/session.php');
 
 include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
+include_once(__DIR__ . '/includes/ReportMarkup.php');
 
 if (isset($_POST['JournalNo'])) {
 	$JournalNo = $_POST['JournalNo'];
@@ -43,18 +44,7 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 
 	$Result = DB_query($SQL);
 
-	$HTML = '';
-
-	if (isset($_POST['PrintPDF'])) {
-		$HTML .= '<html>
-					<head>';
-		$HTML .= '<link href="css/reports.css" rel="stylesheet" type="text/css" />';
-	}
-
-	$HTML .= '<meta name="author" content="WebERP">
-					<meta name="Creator" content="webERP https://www.weberp.org">
-				</head>
-				<body>';
+	$HTML = ReportOpeningMarkup(isset($_POST['PrintPDF']), null);
 
 	$HTML .= '<table>';
 	$HTML .= '<tr>

@@ -3,6 +3,7 @@
 require(__DIR__ . '/includes/session.php');
 
 include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
+include_once(__DIR__ . '/includes/ReportMarkup.php');
 
 $ViewTopic = "Inventory";
 $BookMark = "PlanningReport";
@@ -59,18 +60,7 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])){
 	$ErrMsg = __('The inventory quantities could not be retrieved');
 	$InventoryResult = DB_query($SQL, $ErrMsg);
 
-	$HTML = '';
-
-	if (isset($_POST['PrintPDF']) or isset($_POST['Email'])) {
-		$HTML .= '<html>
-					<head>';
-		$HTML .= '<link href="css/reports.css" rel="stylesheet" type="text/css" />
-				<div class="footer fixed-section">
-					<div class="right">
-						<span class="page-number">Page </span>
-					</div>
-				</div>';
-	}
+	$HTML = ReportOpeningMarkup(isset($_POST['PrintPDF']) or isset($_POST['Email']));
 
 	if ($_POST['NumberMonthsHolding']>10){
 		$NumberMonthsHolding=$_POST['NumberMonthsHolding']-10;
@@ -86,11 +76,7 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])){
 	$Period_4_Name = GetMonthText(date('n', mktime(0,0,0,date('m')-4,date('d'),date('Y'))));
 	$Period_5_Name = GetMonthText(date('n', mktime(0,0,0,date('m')-5,date('d'),date('Y'))));
 
-	$HTML .= '<meta name="author" content="WebERP " . $Version">
-					<meta name="Creator" content="webERP https://www.weberp.org">
-				</head>
-				<body>
-				<div class="centre" id="ReportHeader">
+	$HTML .= '<div class="centre" id="ReportHeader">
 					' . $_SESSION['CompanyRecord']['coyname'] . '<br />
 					' . __('Inventory Planning Report') . '<br />
 					' . __('Printed') . ': ' . date($_SESSION['DefaultDateFormat']) . '<br />

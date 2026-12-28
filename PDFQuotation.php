@@ -202,8 +202,7 @@ while ($MyRow2 = DB_fetch_array($Result)) {
 	$QuotationTotalEx += $SubTot;
 	$TaxTotal += $TaxAmount;
 
-	$HTML .= '
-	<tr>
+	$HTML .= '<tr>
 		<td>' . htmlspecialchars($MyRow2['stkcode']) . '</td>
 		<td>' . htmlspecialchars($MyRow2['description']) . '<br /><span class="small">' . nl2br(htmlspecialchars($MyRow2['narrative'])) . '</span></td>
 		<td class="number">' . $DisplayQty . '</td>
@@ -228,8 +227,7 @@ if ($ListCount == 0){
 }
 
 // Totals
-$HTML .= '
-<table style="width:60%; margin-left:auto; margin-bottom:20px;">
+$HTML .= '<table style="width:60%; margin-left:auto; margin-bottom:20px;">
 	<tr>
 		<th class="number">' . __('Quotation Excluding Tax') . '</th>
 		<td class="number">' . locale_number_format($QuotationTotalEx,$MyRow['currdecimalplaces']) . '</td>

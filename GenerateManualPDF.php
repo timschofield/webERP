@@ -129,8 +129,7 @@ $HTML = '<!DOCTYPE html>
 <body><div class="footer">Page <span class="pagenum"></span></div>';
 
 // Add title page
-$HTML .= '
-<div style="text-align: center; margin-top: 200px; page-break-after: always;">
+$HTML .= '<div style="text-align: center; margin-top: 200px; page-break-after: always;">
 	<h1 style="font-size: 36pt; page-break-before: auto;">webERP Manual</h1>
 	<p style="font-size: 14pt; margin-top: 50px;">Complete User and Administrator Guide</p>
 	<p style="font-size: 12pt; margin-top: 30px;">Generated: ' . date('Y-m-d H:i:s') . '</p>
@@ -224,8 +223,7 @@ foreach ($TOC_Array['TableOfContents'] as $Name => $FullName) {
 	}
 }
 
-$HTML .= '
-</body>
+$HTML .= '</body>
 </html>';
 
 try {

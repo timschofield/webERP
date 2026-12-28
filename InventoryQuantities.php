@@ -6,21 +6,11 @@
 require(__DIR__ . '/includes/session.php');
 
 include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
+include_once(__DIR__ . '/includes/ReportMarkup.php');
 
 if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 
-	$HTML = '';
-
-	if (isset($_POST['PrintPDF'])) {
-		$HTML .= '<html>
-					<head>';
-		$HTML .= '<link href="css/reports.css" rel="stylesheet" type="text/css" />
-				<div class="footer fixed-section">
-					<div class="right">
-						<span class="page-number">Page </span>
-					</div>
-				</div>';
-	}
+	$HTML = ReportOpeningMarkup(isset($_POST['PrintPDF']));
 
 	$WhereCategory = ' ';
 	$CatDescription = ' ';
@@ -35,11 +25,7 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 		$CatDescription = $MyRow[1];
 	}
 
-	$HTML .= '<meta name="author" content="WebERP">
-					<meta name="Creator" content="webERP https://www.weberp.org">
-				</head>
-				<body>
-				<div class="centre" id="ReportHeader">
+	$HTML .= '<div class="centre" id="ReportHeader">
 					' . $_SESSION['CompanyRecord']['coyname'] . '<br />
 					' . __('Inventory Quantities Report') . '<br />
 					' . __('Category') . ' ' . $_POST['StockCat'] . ' ' . $CatDescription . '<br />

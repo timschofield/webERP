@@ -3,6 +3,7 @@
 require(__DIR__ . '/includes/session.php');
 
 include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
+include_once(__DIR__ . '/includes/ReportMarkup.php');
 include(__DIR__ . '/includes/UIGeneralFunctions.php');
 include(__DIR__ . '/includes/SQL_CommonFunctions.php');
 
@@ -18,17 +19,7 @@ if (isset($_POST['PrintPDF'])
 	$PeriodEndDate = EndDateSQLFromPeriodNo($_POST['PeriodEnd']);
 
 	// Start building HTML
-	$HTML = '';
-	if (isset($_POST['PrintPDF'])) {
-		$HTML .= '<html>
-					<head>';
-		$HTML .= '<link href="css/reports.css" rel="stylesheet" type="text/css" />
-				<div class="footer fixed-section">
-					<div class="right">
-						<span class="page-number">Page </span>
-					</div>
-				</div>';
-	}
+	$HTML = ReportOpeningMarkup(isset($_POST['PrintPDF']));
 
 	$SQL = "SELECT suppliers.supplierid,
 					suppliers.suppname,
@@ -62,11 +53,7 @@ if (isset($_POST['PrintPDF'])
 	}
 
 	// Table header
-	$HTML .= '<meta name="author" content="WebERP " . $Version">
-					<meta name="Creator" content="webERP https://www.weberp.org">
-				</head>
-				<body>
-				<div class="centre" id="ReportHeader">
+	$HTML .= '<div class="centre" id="ReportHeader">
 					' . $_SESSION['CompanyRecord']['coyname'] . '<br />
 					' . __('Supplier Balance Listing at end of') . ' ' . ConvertSQLDate($PeriodEndDate) . '<br />
 					' . __('Printed on') . ': ' . date($_SESSION['DefaultDateFormat']) . '<br />
