@@ -365,16 +365,22 @@ if (isset($_POST['PrintPDF']) and isset($_POST['FromCust']) and $_POST['FromCust
 
 } else { // The option to print PDF was not hit
 	$Result = DB_query("SELECT debtorno FROM debtorsmaster ORDER BY debtorno");
+	$DebtorsArray = [];
 	while ($MyRow = DB_fetch_array($Result)) {
 		$DebtorsArray[] = $MyRow['debtorno'];
 	}
-	reset($DebtorsArray);
-	$FirstDebtor = current($DebtorsArray);
-	$LastDebtor = end($DebtorsArray);
 
 	$Title = __('Select Statements to Print');
 	include (__DIR__ . '/includes/header.php');
 	echo '<p class="page_title_text"><img src="' . $RootPath . '/css/' . $Theme . '/images/printer.png" title="' . __('Print') . '" alt="" />' . ' ' . __('Print Customer Account Statements') . '</p>';
+	if (count($DebtorsArray) == 0) {
+		prnMsg(__('No Customers Found'), 'warn');
+		include (__DIR__ . '/includes/footer.php');
+		exit();
+	}
+	$FirstDebtor = reset($DebtorsArray);
+	$LastDebtor = end($DebtorsArray);
+
 	if (!isset($_POST['FromCust']) or $_POST['FromCust'] == '') {
 		echo '<form action="' . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') . '" method="post" target="_blank">';
 		echo '<input type="hidden" name="FormID" value="' . $_SESSION['FormID'] . '" />';
