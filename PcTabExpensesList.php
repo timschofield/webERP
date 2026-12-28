@@ -5,6 +5,7 @@ require(__DIR__ . '/includes/session.php');
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 
 include(__DIR__ . '/includes/SQL_CommonFunctions.php');
+include(__DIR__ . '/includes/PettyCashReceipts.php');
 
 if (isset($_POST['FromDate'])){$_POST['FromDate'] = ConvertSQLDate($_POST['FromDate']);}
 if (isset($_POST['ToDate'])){$_POST['ToDate'] = ConvertSQLDate($_POST['ToDate']);}
@@ -164,26 +165,13 @@ if (isset($_POST['submit'])) {
 					$TaxesTaxAmount .= locale_number_format($MyTaxRow['amount'], $CurrDecimalPlaces);
 				}
 
-				//Generate download link for expense receipt, or show text if no receipt file is found.
-				$ReceiptSupportedExt = array('png','jpg','jpeg','pdf','doc','docx','xls','xlsx'); //Supported file extensions
-				$ReceiptDir = $PathPrefix . 'companies/' . $_SESSION['DatabaseName'] . '/expenses_receipts/'; //Receipts upload directory
-				$ReceiptSQL = "SELECT hashfile,
-										extension
-										FROM pcreceipts
-										WHERE pccashdetail='" . $MyRow['counterindex'] . "'";
-				$ReceiptResult = DB_query($ReceiptSQL);
-				$ReceiptRow = DB_fetch_array($ReceiptResult);
-				if (DB_num_rows($ReceiptResult) > 0) { //If receipt exists in database
-					$ReceiptHash = $ReceiptRow['hashfile'];
-					$ReceiptExt = $ReceiptRow['extension'];
-					$ReceiptFileName = $ReceiptHash . '.' . $ReceiptExt;
-					$ReceiptPath = $ReceiptDir . $ReceiptFileName;
+				$ReceiptPath = GetPettyCashReceiptPath($MyRow['counterindex']);
+				if ($ReceiptPath !== null) {
 					$ReceiptText = __('Open Attachment');
-					$ReceiptURL = htmlspecialchars($_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']) . '/' . $ReceiptPath, ENT_QUOTES, 'UTF-8');
 				} elseif ($ExpenseCodeDes == 'ASSIGNCASH') {
-				$ReceiptText = '';
+					$ReceiptText = '';
 				} else {
-				$ReceiptText = __('No attachment');
+					$ReceiptText = __('No attachment');
 				}
 
 				if ($MyRow['authorized'] == '1000-01-01') {
@@ -201,7 +189,13 @@ if (isset($_POST['submit'])) {
 				$SpreadSheet->getActiveSheet()->setCellValue('H'.$i, $MyRow['purpose']);
 				$SpreadSheet->getActiveSheet()->setCellValue('I'.$i, $MyRow['notes']);
 				$SpreadSheet->getActiveSheet()->setCellValue('J'.$i, $ReceiptText);
-				if (isset($ReceiptURL)) {
+				if ($ReceiptPath !== null) {
+					$ReceiptURL = htmlspecialchars(
+						$_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['HTTP_HOST']
+						. dirname($_SERVER['PHP_SELF']) . '/' . $ReceiptPath,
+						ENT_QUOTES,
+						'UTF-8'
+					);
 					$SpreadSheet->getActiveSheet()->getCell('J'.$i)->getHyperlink()->setUrl($ReceiptURL);
 					$SpreadSheet->getActiveSheet()->getStyle('J'.$i)->applyFromArray(array( 'font' => array( 'color' => ['rgb' => '0000FF'], 'underline' => 'single' )));
 				}

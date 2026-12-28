@@ -8,6 +8,7 @@ $BookMark = 'ExpenseClaim';
 include(__DIR__ . '/includes/header.php');
 
 include(__DIR__ . '/includes/SQL_CommonFunctions.php');
+include(__DIR__ . '/includes/PettyCashReceipts.php');
 
 if (isset($_POST['Date'])){$_POST['Date'] = ConvertSQLDate($_POST['Date']);}
 
@@ -496,24 +497,9 @@ if (!isset($SelectedTabs)) {
 				$AuthorisedDate = ConvertSQLDate($MyRow['authorized']);
 			}
 
-			//Generate download link for expense receipt, or show text if no receipt file is found.
-			$ReceiptSQL = "SELECT hashfile,
-								extension
-								FROM pcreceipts
-								WHERE pccashdetail='" . $MyRow['counterindex'] . "'";
-					$ReceiptResult = DB_query($ReceiptSQL);
-					$ReceiptRow = DB_fetch_array($ReceiptResult);
-			if (DB_num_rows($ReceiptResult) > 0) { //If receipt exists in database
-				$ReceiptHash = $ReceiptRow['hashfile'];
-				$ReceiptExt = $ReceiptRow['extension'];
-				$ReceiptFileName = $ReceiptHash . '.' . $ReceiptExt;
-				$ReceiptPath = $ReceiptDir . $ReceiptFileName;
-				$ReceiptText = '<a href="' . $ReceiptPath . '" download="ExpenseReceipt-' . mb_strtolower($SelectedTabs) . '-[' . $MyRow['date'] . ']-[' . $MyRow['counterindex'] . ']">' . __('Download attachment') . '</a>';
-			} elseif ($ExpenseCodeDes == 'ASSIGNCASH') {
-				$ReceiptText = '';
-			} else {
-				$ReceiptText = __('No attachment');
-			}
+			$ReceiptText = GetPettyCashReceiptLink(
+				$MyRow['counterindex'], $SelectedTabs, $MyRow['date'], $ExpenseCodeDes == 'ASSIGNCASH'
+			);
 
 			$TagSQL = "SELECT tagref, tagdescription FROM tags INNER JOIN pctags ON tags.tagref=pctags.tag WHERE pctags.pccashdetail='" . $MyRow['counterindex'] . "'";
 			$TagResult = DB_query($TagSQL);

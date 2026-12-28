@@ -8,6 +8,7 @@ $ViewTopic = 'PettyCash';
 $BookMark = 'CashAssignment';
 $Title = __('Assignment of Cash from Tab to Tab');
 include(__DIR__ . '/includes/header.php');
+include(__DIR__ . '/includes/PettyCashReceipts.php');
 
 if (isset($_POST['Date'])){$_POST['Date'] = ConvertSQLDate($_POST['Date']);}
 
@@ -312,26 +313,9 @@ if (isset($_POST['Process']) OR isset($SelectedTabs)) {
 				$ExpenseCodeDes = $MyRow['codeexpense'] . ' - ' . $Description[0];
 		}
 
-		//Generate download link for expense receipt, or show text if no receipt file is found.
-		$ReceiptSupportedExt = array('png','jpg','jpeg','pdf','doc','docx','xls','xlsx'); //Supported file extensions
-		$ReceiptDir = $PathPrefix . 'companies/' . $_SESSION['DatabaseName'] . '/expenses_receipts/'; //Receipts upload directory
-		$ReceiptSQL = "SELECT hashfile,
-								extension
-								FROM pcreceipts
-								WHERE pccashdetail='" . $MyRow['counterindex'] . "'";
-		$ReceiptResult = DB_query($ReceiptSQL);
-		$ReceiptRow = DB_fetch_array($ReceiptResult);
-			if (DB_num_rows($ReceiptResult) > 0) { //If receipt exists in database
-				$ReceiptHash = $ReceiptRow['hashfile'];
-				$ReceiptExt = $ReceiptRow['extension'];
-				$ReceiptFileName = $ReceiptHash . '.' . $ReceiptExt;
-				$ReceiptPath = $ReceiptDir . $ReceiptFileName;
-				$ReceiptText = '<a href="' . $ReceiptPath . '" download="ExpenseReceipt-' . mb_strtolower($SelectedTabs) . '-[' . $MyRow['date'] . ']-[' . $MyRow['counterindex'] . ']">' . __('Download attachment') . '</a>';
-			} elseif ($ExpenseCodeDes == 'ASSIGNCASH') {
-				$ReceiptText = '';
-			} else {
-				$ReceiptText = __('No attachment');
-			}
+		$ReceiptText = GetPettyCashReceiptLink(
+			$MyRow['counterindex'], $SelectedTabs, $MyRow['date'], $ExpenseCodeDes == 'ASSIGNCASH'
+		);
 
 		if ($MyRow['authorized'] == '1000-01-01') {
 				$AuthorisedDate = __('Unauthorised');

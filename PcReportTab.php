@@ -9,6 +9,7 @@ $BookMark = 'PcReportTab';
 $Title = __('Petty Cash Management Report');
 
 include(__DIR__ . '/includes/SQL_CommonFunctions.php');
+include(__DIR__ . '/includes/PettyCashReceipts.php');
 
 if (isset($_POST['FromDate'])){$_POST['FromDate'] = ConvertSQLDate($_POST['FromDate']);}
 if (isset($_POST['ToDate'])){$_POST['ToDate'] = ConvertSQLDate($_POST['ToDate']);}
@@ -202,24 +203,7 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 			$TaxesTaxAmount .= locale_number_format($MyTaxRow['amount'], $CurrDecimalPlaces) . '<br />';
 		}
 
-		//Generate download link for expense receipt, or show text if no receipt file is found.
-		$ReceiptSupportedExt = array('png','jpg','jpeg','pdf','doc','docx','xls','xlsx'); //Supported file extensions
-		$ReceiptDir = $PathPrefix . 'companies/' . $_SESSION['DatabaseName'] . '/expenses_receipts/'; //Receipts upload directory
-		$ReceiptSQL = "SELECT hashfile,
-								extension
-								FROM pcreceipts
-								WHERE pccashdetail='" . $MyRow['counterindex'] . "'";
-		$ReceiptResult = DB_query($ReceiptSQL);
-		$ReceiptRow = DB_fetch_array($ReceiptResult);
-		if (DB_num_rows($ReceiptResult) > 0) { //If receipt exists in database
-			$ReceiptHash = $ReceiptRow['hashfile'];
-			$ReceiptExt = $ReceiptRow['extension'];
-			$ReceiptFileName = $ReceiptHash . '.' . $ReceiptExt;
-			$ReceiptPath = $ReceiptDir . $ReceiptFileName;
-			$ReceiptText = '<a href="' . $ReceiptPath . '" download="ExpenseReceipt-' . mb_strtolower($SelectedTabs) . '-[' . $MyRow['date'] . ']-[' . $MyRow['counterindex'] . ']">' . __('Download attachment') . '</a>';
-		} else {
-			$ReceiptText = __('No attachment');
-		}
+		$ReceiptText = GetPettyCashReceiptLink($MyRow['counterindex'], $SelectedTabs, $MyRow['date']);
 
 		if ($MyRow['authorized'] == '1000-01-01' or $MyRow['authorized'] == '0000-00-00') {
 					$AuthorisedDate = __('Unauthorised');
