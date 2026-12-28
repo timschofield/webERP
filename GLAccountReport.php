@@ -6,7 +6,6 @@ $ViewTopic = 'GeneralLedger';
 $BookMark = 'GLAccountReport';
 
 include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
-include_once(__DIR__ . '/includes/ReportMarkup.php');
 
 if (isset($_POST['Period'])) {
 	$SelectedPeriod = $_POST['Period'];

@@ -19,7 +19,6 @@ function standard_deviation($Data) {
 include (__DIR__ . '/includes/session.php');
 
 include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
-include_once(__DIR__ . '/includes/ReportMarkup.php');
 
 $ViewTopic = "Inventory";
 $BookMark = "PlanningReport";

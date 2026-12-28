@@ -5,7 +5,6 @@
 require(__DIR__ . '/includes/session.php');
 
 include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
-include_once(__DIR__ . '/includes/ReportMarkup.php');
 include(__DIR__ . '/includes/SQL_CommonFunctions.php');
 
 if (isset($_POST['PrintPDF']) or isset($_POST['View'])

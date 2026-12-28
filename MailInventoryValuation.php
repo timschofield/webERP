@@ -5,7 +5,6 @@ $AllowAnyone = true;
 require(__DIR__ . '/includes/session.php');
 
 include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
-include_once(__DIR__ . '/includes/ReportMarkup.php');
 
 $FromCriteria = '1'; /*Category From */
 $ToCriteria = 'zzzzzzzz'; /*Category To */

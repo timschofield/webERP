@@ -20,7 +20,6 @@ if (!isset($IsIncluded)) {// Runs normally if this script is NOT included in ano
 }
 
 include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
-include_once(__DIR__ . '/includes/ReportMarkup.php');
 
 $Title = __('Profit and Loss');
 $Title2 = __('Statement of Comprehensive Income'); // Name as IAS.

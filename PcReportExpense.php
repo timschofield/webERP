@@ -3,7 +3,6 @@
 require(__DIR__ . '/includes/session.php');
 
 include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
-include_once(__DIR__ . '/includes/ReportMarkup.php');
 
 $Title = __('Petty Cash Expense Management Report');
 /* webERP manual links before header.php */
