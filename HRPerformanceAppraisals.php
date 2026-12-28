@@ -5,6 +5,7 @@
 require(__DIR__ . '/includes/session.php');
 
 include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
+include_once(__DIR__ . '/includes/ReportMarkup.php');
 
 $Title = __('Performance Appraisals');
 $ViewTopic = 'HumanResources';
@@ -19,11 +20,7 @@ $RatingLabels = GetRatingLabels();
 $PrintPDF = isset($_POST['PrintPDF']);
 $ExportMarkdown = isset($_POST['ExportMarkdown']);
 
-<<<<<<< HEAD
-$AllowedAppraisalTypes = array('Annual', 'Mid-Year', 'Probation', '90-Day', 'Project');
-=======
 $AllowedAppraisalTypes = GetAppraisalTypes();
->>>>>>> d659ab04f (Added MarkDown file downloads, PDF and more on use of UI functions in HR module)
 $AppraisalTypeTitle = __('All Types');
 if (isset($_POST['AppraisalType']) and in_array($_POST['AppraisalType'], $AllowedAppraisalTypes)) {
 	$AppraisalTypeTitle = __($_POST['AppraisalType']);
@@ -57,26 +54,12 @@ if (!$PrintPDF and !$ExportMarkdown) {
 		'ManagerID', $_POST['ManagerID'] ?? null, __('Manager'), Required: false, Options: $EmployeeOptions
 	);
 
-<<<<<<< HEAD
-echo '<field>
-			<label for="AppraisalType">' . __('Appraisal Type') . ':</label>
-			<select name="AppraisalType">
-				<option value="">' . __('All Types') . '</option>
-				<option value="Annual"' . (isset($_POST['AppraisalType']) and $_POST['AppraisalType'] == 'Annual' ? ' selected' : '') . '>' . __('Annual') . '</option>
-				<option value="Mid-Year"' . (isset($_POST['AppraisalType']) and $_POST['AppraisalType'] == 'Mid-Year' ? ' selected' : '') . '>' . __('Mid-Year') . '</option>
-				<option value="Probation"' . (isset($_POST['AppraisalType']) and $_POST['AppraisalType'] == 'Probation' ? ' selected' : '') . '>' . __('Probation') . '</option>
-				<option value="90-Day"' . (isset($_POST['AppraisalType']) and $_POST['AppraisalType'] == '90-Day' ? ' selected' : '') . '>' . __('90-Day') . '</option>
-				<option value="Project"' . (isset($_POST['AppraisalType']) and $_POST['AppraisalType'] == 'Project' ? ' selected' : '') . '>' . __('Project') . '</option>
-			</select>
-		</field>';
-=======
 	echo FieldToSelectOneAppraisalStatus(
 		'Status', $_POST['Status'] ?? null, __('Status'), Required: false, IncludeAll: true
 	);
 	echo FieldToSelectOneAppraisalType(
 		'AppraisalType', $_POST['AppraisalType'] ?? null, __('Appraisal Type'), Required: false, IncludeAll: true
 	);
->>>>>>> d659ab04f (Added MarkDown file downloads, PDF and more on use of UI functions in HR module)
 
 	echo FieldToSelectOneDepartment(
 		'DepartmentID', $_POST['DepartmentID'] ?? null, __('Department'), Required: false,
@@ -200,8 +183,8 @@ if ($ExportMarkdown) {
 	$Markdown .= '| ' . implode(' | ', array_fill(0, count($Headings), '---')) . " |\n";
 } elseif ($PrintPDF) {
 	ob_start();
-	echo '<html><head><link href="css/reports.css" rel="stylesheet" type="text/css" /></head><body>
-		<h2>' . __('Performance Appraisals') . ' - ' . ConvertSQLDate(date('Y-m-d')) . '</h2>';
+	echo ReportOpeningMarkup(true, null);
+	echo '<h2>' . __('Performance Appraisals') . ' - ' . ConvertSQLDate(date('Y-m-d')) . '</h2>';
 }
 
 if (!$PrintPDF and !$ExportMarkdown) {
