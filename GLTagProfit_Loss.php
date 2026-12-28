@@ -3,6 +3,7 @@
 require(__DIR__ . '/includes/session.php');
 
 include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
+include_once(__DIR__ . '/includes/ReportMarkup.php');
 
 $Title = __('Income and Expenditure by Tag');
 $ViewTopic = 'GeneralLedger';
@@ -65,18 +66,7 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 	/*show a table of the accounts info returned by the SQL
 	 Account Code ,   Account Name , Month Actual, Month Budget, Period Actual, Period Budget */
 
-	$HTML = '';
-
-	if (isset($_POST['PrintPDF'])) {
-		$HTML .= '<html>
-					<head>';
-		$HTML .= '<link href="css/reports.css" rel="stylesheet" type="text/css" />
-				<div class="footer fixed-section">
-					<div class="right">
-						<span class="page-number">Page </span>
-					</div>
-				</div>';
-	}
+	$HTML = isset($_POST['PrintPDF']) ? ReportOpeningMarkup(true) : '';
 
 	$HTML .= '<table cellpadding="2" class="selection">';
 	$HTML .= '<tr>

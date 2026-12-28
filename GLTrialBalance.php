@@ -9,6 +9,7 @@
 require(__DIR__ . '/includes/session.php');
 
 include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
+include_once(__DIR__ . '/includes/ReportMarkup.php');
 
 $Title = __('Trial Balance');
 
@@ -37,29 +38,14 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View']) or isset($_POST['Spreadsh
 	$PeriodToDate = MonthAndYearFromSQLDate(EndDateSQLFromPeriodNo($_POST['PeriodTo']));
 	$NumberOfMonths = $_POST['PeriodTo'] - $_POST['PeriodFrom'] + 1;
 
-	$HTML = '';
-
-	if (isset($_POST['PrintPDF'])) {
-		$HTML .= '<html>
-					<head>';
-		$HTML .= '<link href="css/reports.css" rel="stylesheet" type="text/css" />
-				<div class="footer fixed-section">
-					<div class="right">
-						<span class="page-number">Page </span>
-					</div>
-				</div>';
-	}
+	$HTML = ReportOpeningMarkup(isset($_POST['PrintPDF']));
 
 	$HTML .= '<form method="post" action="' . htmlspecialchars(basename(__FILE__), ENT_QUOTES, 'UTF-8') . '">';
 	$HTML .= '<input type="hidden" name="FormID" value="' . $_SESSION['FormID'] . '" />';
 	$HTML .= '<input type="hidden" name="PeriodFrom" value="' . $_POST['PeriodFrom'] . '" />';
 	$HTML .= '<input type="hidden" name="PeriodTo" value="' . $_POST['PeriodTo'] . '" />';
 
-	$HTML .= '<meta name="author" content="WebERP " . $Version">
-					<meta name="Creator" content="webERP https://www.weberp.org">
-				</head>
-				<body>
-				<table>
+	$HTML .= '<table>
 					<thead>
 						<tr>
 							<th colspan="6">

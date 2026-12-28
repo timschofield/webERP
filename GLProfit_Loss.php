@@ -20,6 +20,7 @@ if (!isset($IsIncluded)) {// Runs normally if this script is NOT included in ano
 }
 
 include_once(__DIR__ . '/includes/DomPDFGeneralFunctions.php');
+include_once(__DIR__ . '/includes/ReportMarkup.php');
 
 $Title = __('Profit and Loss');
 $Title2 = __('Statement of Comprehensive Income'); // Name as IAS.
@@ -48,18 +49,7 @@ if (isset($_POST['PrintPDF']) or isset($_POST['View'])) {
 	$PeriodToDate = MonthAndYearFromSQLDate(EndDateSQLFromPeriodNo($_POST['PeriodTo']));
 	$PeriodFromDate = MonthAndYearFromSQLDate(EndDateSQLFromPeriodNo($_POST['PeriodFrom']));
 
-	$HTML = '';
-
-	if (isset($_POST['PrintPDF'])) {
-		$HTML .= '<html>
-					<head>';
-		$HTML .= '<link href="css/reports.css" rel="stylesheet" type="text/css" />';
-	}
-
-	$HTML .= '<meta name="author" content="WebERP " . $Version">
-					<meta name="Creator" content="webERP //www.weberp.org">
-				</head>
-				<body>';
+	$HTML = ReportOpeningMarkup(isset($_POST['PrintPDF']), null);
 
 	$HTML .= '<table summary="' . __('General Ledger Profit Loss Inquiry') . ' ' . __('From') . ' ' . $PeriodFromDate . ' ' . __('to') . ' ' . $PeriodToDate . '">
 			<thead>
