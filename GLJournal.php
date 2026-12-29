@@ -347,6 +347,9 @@ if (isset($_POST['CommitBatch']) and $_POST['CommitBatch'] == __('Accept and Pro
 	}
 	elseif ($_POST['Credit'] > 0) {
 		$_POST['GLAmount'] = - filter_number_format($_POST['Credit']);
+	} else {
+		$_POST['GLAmount'] = 0;
+		prnMsg(__('You must enter a debit or credit amount greater than zero'), 'warn');
 	}
 	if ($_POST['GLManualCode'] !=  '') {
 		// If a manual code was entered need to check it exists and isnt a bank account
@@ -407,9 +410,6 @@ if (isset($_POST['CommitBatch']) and $_POST['CommitBatch'] == __('Accept and Pro
 		}
 
 		if ($AllowThisPosting) {
-			if (!isset($_POST['GLAmount'])) {
-				$_POST['GLAmount'] = 0;
-			}
 			$SQL = "SELECT accountname FROM chartmaster WHERE accountcode='" . $_POST['GLCode'] . "'";
 			$Result = DB_query($SQL);
 			$MyRow = DB_fetch_array($Result);
