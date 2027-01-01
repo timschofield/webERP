@@ -6,6 +6,7 @@
 include(__DIR__ . '/includes/DefinePaymentClass.php');
 
 require(__DIR__ . '/includes/session.php');
+require_once(__DIR__ . '/includes/PaymentAllocations.php');
 
 $Title = __('Payment Entry');
 if (isset($_GET['SupplierID'])) { // Links to Manual before header.php
@@ -30,6 +31,9 @@ include(__DIR__ . '/includes/SQL_CommonFunctions.php');
 include(__DIR__ . '/includes/GLFunctions.php');
 
 if (isset($_POST['PaymentCancelled'])) {
+	if (isset($_GET['identifier'])) {
+		unset($_SESSION['PaymentAllocations' . $_GET['identifier']]);
+	}
 	prnMsg(__('Payment Cancelled since cheque was not printed') , 'warning');
 	include(__DIR__ . '/includes/footer.php');
 	exit();
@@ -45,6 +49,7 @@ if (empty($_GET['identifier'])) {
 if (isset($_GET['NewPayment']) AND $_GET['NewPayment'] == 'Yes') {
 	unset($_SESSION['PaymentDetail' . $identifier]->GLItems);
 	unset($_SESSION['PaymentDetail' . $identifier]);
+	unset($_SESSION['PaymentAllocations' . $identifier]);
 }
 
 if (!isset($_SESSION['PaymentDetail' . $identifier])) {
@@ -77,6 +82,7 @@ if (isset($_GET['SupplierID'])) {
 
 	unset($_SESSION['PaymentDetail' . $identifier]->GLItems);
 	unset($_SESSION['PaymentDetail' . $identifier]);
+	unset($_SESSION['PaymentAllocations' . $identifier]);
 	$_SESSION['PaymentDetail' . $identifier] = new Payment;
 	$_SESSION['PaymentDetail' . $identifier]->GLItemCounter = 1;
 
@@ -316,6 +322,23 @@ if (isset($_POST['Discount']) AND $_POST['Discount'] != '') {
 }
 
 if (isset($_POST['CommitBatch']) AND empty($Errors)) {
+	if (isset($_POST['PaidArray'])) {
+		http_response_code(400);
+		prnMsg(__('Invalid payment allocations. Please start the payment again.'), 'error');
+		include(__DIR__ . '/includes/footer.php');
+		exit();
+	}
+	if (isset($_POST['ChequePrinted'])) {
+		$PaidArray = $_SESSION['PaymentAllocations' . $identifier] ?? false;
+	} else {
+		$PaidArray = PaymentAllocationsFromPost($_POST);
+	}
+	if ($PaidArray === false) {
+		http_response_code(400);
+		prnMsg(__('Invalid payment allocations. Please start the payment again.'), 'error');
+		include(__DIR__ . '/includes/footer.php');
+		exit();
+	}
 
 	/* once the GL analysis of the payment is entered (if the Creditors_GLLink is active),
 	process all the data in the session cookie into the DB creating a banktrans record for
@@ -395,20 +418,7 @@ if (isset($_POST['CommitBatch']) AND empty($Errors)) {
 				exit();
 			}
 		}
-		//store the paid array here;
-		$PaidArray = array();
-		foreach ($_POST as $Name => $Value) {
-			if (substr($Name, 0, 4) == 'paid' AND $Value > 0) {
-				$PaidArray[substr($Name, 4) ] = $Value;
-			}
-		}
-		if (!empty($PaidArray)) {
-			$PaidJ = base64_encode(serialize($PaidArray));
-			$PaidInput = '<input type="hidden" name="PaidArray" value="' . $PaidJ . '" />';
-		}
-		else {
-			$PaidInput = '';
-		}
+		$_SESSION['PaymentAllocations' . $identifier] = $PaidArray;
 
 		echo '<br />
 			<a href="' . $RootPath . '/PrintCheque.php?ChequeNum=' . $_POST['ChequeNum'] . '&amp;identifier=' . $identifier . '" target="_blank">' . __('Print Cheque using pre-printed stationery') . '</a>
@@ -418,7 +428,7 @@ if (isset($_POST['CommitBatch']) AND empty($Errors)) {
 			<div>
 			<input type="hidden" name="FormID" value="' . $_SESSION['FormID'] . '" />', __('Has the cheque been printed') , '?
 			<br />
-			<br />', $PaidInput, '
+			<br />
 			<input type="hidden" name="BankTransRef" value="', $_POST['BankTransRef'], '" />
 			<input type="hidden" name="ChequeNum" value="', $_POST['ChequeNum'], '" />
 			<input type="hidden" name="CommitBatch" value="', $_POST['CommitBatch'], '" />
@@ -573,19 +583,6 @@ if (isset($_POST['CommitBatch']) AND empty($Errors)) {
 			}
 		}
 		else {
-
-			/* Get an array of supptans id fields that were paid */
-			if (!isset($_POST['PaidArray'])) {
-				$PaidArray = array();
-				foreach ($_POST as $Name => $Value) {
-					if (substr($Name, 0, 4) == 'paid' AND $Value > 0) {
-						$PaidArray[substr($Name, 4) ] = $Value;
-					}
-				}
-			}
-			else {
-				$PaidArray = unserialize(base64_decode($_POST['PaidArray']));
-			}
 
 			/*Its a supplier payment type 22 */
 			$CreditorTotal = (($_SESSION['PaymentDetail' . $identifier]->Discount + $_SESSION['PaymentDetail' . $identifier]->Amount) / $_SESSION['PaymentDetail' . $identifier]->ExRate) / $_SESSION['PaymentDetail' . $identifier]->FunctionalExRate;
@@ -784,6 +781,7 @@ if (isset($_POST['CommitBatch']) AND empty($Errors)) {
 		unset($_SESSION['PaymentDetail' . $identifier]->GLItems);
 		unset($_SESSION['PaymentDetail' . $identifier]->SupplierID);
 		unset($_SESSION['PaymentDetail' . $identifier]);
+		unset($_SESSION['PaymentAllocations' . $identifier]);
 
 		/*Set up a newy in case user wishes to enter another */
 		if (isset($LastSupplier) and $LastSupplier != '') {

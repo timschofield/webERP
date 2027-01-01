@@ -56,6 +56,74 @@ class RequestFieldSecurityTest extends LoggedInUserTestCase
 		$this->assertStringContainsString('Invalid quantity', $this->getResponse()->getContent());
 	}
 
+	public function testInquiryUsesServerSideLocationsAndIgnoresPostedLists(): void
+	{
+		$user = $this->escapeTestValue($_ENV['TEST_USER_ACCOUNT']);
+		$override = $this->query("SELECT securitygroups.tokenid FROM securitygroups
+			INNER JOIN www_users ON www_users.fullaccess=securitygroups.secroleid
+			WHERE www_users.userid='" . $user . "' AND securitygroups.tokenid=19");
+		$locations = $this->query("SELECT locations.loccode, locations.taxprovinceid FROM locations
+			INNER JOIN locationusers ON locationusers.loccode=locations.loccode
+			WHERE locationusers.userid='" . $user . "' AND locationusers.canview=1
+				AND locations.internalrequest=1 LIMIT 1");
+		$stocks = $this->query('SELECT stockid FROM stockmaster LIMIT 1');
+		if ($override or !$locations or !$stocks) {
+			$this->markTestSkipped('A user without token 19, a viewable internal location and a stock item are required');
+		}
+
+		$location = $this->escapeTestValue($locations[0]['loccode']);
+		$stock = $this->escapeTestValue($stocks[0]['stockid']);
+		$otherLocation = null;
+		$department = null;
+		$requests = [];
+		try {
+			$candidate = 'T' . strtoupper(bin2hex(random_bytes(2)));
+			$this->query("INSERT INTO locations (loccode, locationname, taxprovinceid)
+				VALUES ('" . $candidate . "', 'Inquiry security test', " . (int)$locations[0]['taxprovinceid'] . ")");
+			$otherLocation = $candidate;
+			$this->query("INSERT INTO departments (description, authoriser) VALUES ('Inquiry security test', '" . $user . "')");
+			$department = $this->db->insert_id;
+			foreach ([$location, $otherLocation] as $requestLocation) {
+				$this->query("INSERT INTO stockrequest (loccode, departmentid, despatchdate, narrative, initiator)
+					VALUES ('" . $requestLocation . "', " . $department . ", '2027-01-01', 'Inquiry security test', '" . $user . "')");
+				$requests[] = $this->db->insert_id;
+				$this->query("INSERT INTO stockrequestitems (dispatchid, dispatchitemsid, stockid, quantity, uom)
+					VALUES (" . end($requests) . ", 1, '" . $stock . "', 1, 'each')");
+			}
+
+			$crawler = $this->request('GET', self::$baseUri . '/InternalStockRequestInquiry.php');
+			$formId = $crawler->filter('input[name="FormID"]')->attr('value');
+			$fields = [
+				'FormID' => $formId, 'SelectedStockItem' => $stocks[0]['stockid'],
+				'StockLocation' => 'All', 'Authorized' => 'All', 'Department' => 'All'
+			];
+			foreach ([
+				['Locations' => serialize([$otherLocation]), 'Departments' => base64_encode(serialize(["1' OR 1=1 -- "]))],
+				['Locations' => base64_encode(json_encode([$otherLocation])), 'Departments' => base64_encode(json_encode(["1' OR 1=1 -- "]))],
+				['Locations' => serialize(new stdClass()), 'Departments' => base64_encode(serialize(new stdClass()))]
+			] as $postedLists) {
+				$this->request('POST', self::$baseUri . '/InternalStockRequestInquiry.php', $fields + $postedLists);
+				$content = $this->getResponse()->getContent();
+				$this->assertStringContainsString('<td>' . $requests[0] . '</td>', $content);
+				$this->assertStringNotContainsString('<td>' . $requests[1] . '</td>', $content);
+			}
+			$fields['StockLocation'] = $locations[0]['loccode'];
+			$this->request('POST', self::$baseUri . '/InternalStockRequestInquiry.php', $fields);
+			$this->assertStringContainsString('<td>' . $requests[0] . '</td>', $this->getResponse()->getContent());
+		} finally {
+			foreach ($requests as $request) {
+				$this->query('DELETE FROM stockrequestitems WHERE dispatchid=' . $request);
+				$this->query('DELETE FROM stockrequest WHERE dispatchid=' . $request);
+			}
+			if ($department !== null) {
+				$this->query('DELETE FROM departments WHERE departmentid=' . $department);
+			}
+			if ($otherLocation !== null) {
+				$this->query("DELETE FROM locations WHERE loccode='" . $otherLocation . "'");
+			}
+		}
+	}
+
 	public function testStockRequestUpdatesRequireDepartmentAndLocationPermission(): void
 	{
 		$user = $this->query("SELECT locations.loccode, locations.taxprovinceid FROM locations

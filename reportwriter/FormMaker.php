@@ -18,6 +18,12 @@ require_once($PathPrefix . 'includes/DateFunctions.php');
 // Include files for ReportMaker.php
 require(__DIR__ . '/languages/'.$ReportLanguage.'/reports.php'); // include translation before defaults.php
 require(__DIR__ . '/includes/defaults.php'); // load default values
+require_once(__DIR__ . '/includes/ReportInputValidation.php');
+
+if (!ReportWriterValidIdentifiers($_POST)) {
+	http_response_code(400);
+	exit(RPT_BADDATA);
+}
 
 $usrMsg = array(); // setup array for return messages
 

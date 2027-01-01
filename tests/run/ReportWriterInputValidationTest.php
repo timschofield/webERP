@@ -18,6 +18,13 @@ class ReportWriterInputValidationTest extends LoggedInUserTestCase
 			$this->assertNotSame('', $this->getResponse()->getContent());
 		}
 
+		foreach (['Criteria Setup', 'Export PDF'] as $action) {
+			$this->request('POST', self::$baseUri . '/reportwriter/FormMaker.php', [
+				'FormID' => $formId, 'todo' => $action, 'ReportID' => '1 UNION SELECT 1,2'
+			]);
+			$this->assertNotSame('', $this->getResponse()->getContent());
+		}
+
 		$fields = [
 			'FormID' => $formId, 'ReportID' => '1', 'Type' => 'rpt',
 			'MarginTop' => '1 invalid', 'MarginBottom' => '10', 'MarginLeft' => '10', 'MarginRight' => '10',
