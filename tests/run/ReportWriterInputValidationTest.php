@@ -1,9 +1,34 @@
 <?php
 
 require_once(__DIR__ . '/../src/LoggedInUserTestCase.php');
+require_once(__DIR__ . '/../src/DBAwareTest.php');
 
 class ReportWriterInputValidationTest extends LoggedInUserTestCase
 {
+	use DBAwareTest;
+
+	public function testReportCreatorUsesConfiguredSecurityToken(): void
+	{
+		$this->assertCanConnect();
+		$user = $this->db->real_escape_string($_ENV['TEST_USER_ACCOUNT']);
+		$rows = $this->query("SELECT scripts.pagesecurity, securitygroups.tokenid
+			FROM scripts CROSS JOIN www_users
+			LEFT JOIN securitygroups ON securitygroups.secroleid=www_users.fullaccess
+				AND securitygroups.tokenid=scripts.pagesecurity
+			WHERE scripts.script='ReportCreator.php' AND www_users.userid='" . $user . "'");
+		if (!$rows) {
+			$this->markTestSkipped('A configured ReportCreator.php security token is required');
+		}
+
+		$this->request('GET', self::$baseUri . '/reportwriter/admin/ReportCreator.php');
+		$message = 'The security settings on your account do not permit you to access this function';
+		if ($rows[0]['tokenid'] === null) {
+			$this->assertStringContainsString($message, $this->getResponse()->getContent());
+		} else {
+			$this->assertStringNotContainsString($message, $this->getResponse()->getContent());
+		}
+	}
+
 	public function testRejectsUnsafeIdentifiersAndPageFields(): void
 	{
 		$crawler = $this->request('GET', self::$baseUri . '/reportwriter/admin/ReportCreator.php');

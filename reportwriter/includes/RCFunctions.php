@@ -502,26 +502,53 @@ function ReadImages($Default) {
 	$OptionList = '';
 	$dh = opendir(DefRptPath);
 	while ($DefRpt = readdir($dh)) {
-		$pinfo = pathinfo(DefRptPath.$DefRpt);
-		$Ext = mb_strtoupper($pinfo['extension']);
-		if ($Ext=='JPG' OR $Ext=='JPEG' OR $Ext=='PNG') {
-			if ($Default==$pinfo['basename']) $checked =' selected'; else $checked = '';
-			$OptionList .= '<option value="'.$pinfo['basename'].'"'.$checked.'> '.$pinfo['basename'].'</option>';
+		$Ext = strtolower(pathinfo($DefRpt, PATHINFO_EXTENSION));
+		if (in_array($Ext, ['jpg', 'jpeg', 'png', 'gif'], true) and is_file(DefRptPath . $DefRpt)) {
+			$checked = ($Default == $DefRpt) ? ' selected' : '';
+			$Name = htmlspecialchars($DefRpt, ENT_QUOTES, 'UTF-8');
+			$OptionList .= '<option value="'.$Name.'"'.$checked.'> '.$Name.'</option>';
 		}
 	}
 	closedir($dh);
 	return $OptionList;
 }
 
+function ReportImageExtension(string $Name, string $TemporaryFile): ?string {
+	$Extension = strtolower(pathinfo($Name, PATHINFO_EXTENSION));
+	$Types = ['jpg' => IMAGETYPE_JPEG, 'jpeg' => IMAGETYPE_JPEG, 'png' => IMAGETYPE_PNG, 'gif' => IMAGETYPE_GIF];
+	if (!isset($Types[$Extension])) {
+		return null;
+	}
+	$ImageInfo = @getimagesize($TemporaryFile);
+	if ($ImageInfo === false or $ImageInfo[2] !== $Types[$Extension]) {
+		return null;
+	}
+	return $Extension;
+}
+
+function ReportImageFilename(string $OriginalName, string $Extension): string {
+	$Stem = pathinfo(str_replace('\\', '/', $OriginalName), PATHINFO_FILENAME);
+	$Stem = trim(preg_replace('/[^A-Za-z0-9_-]+/', '_', $Stem), '_-');
+	if ($Stem === '') {
+		$Stem = 'image';
+	}
+	return substr($Stem, 0, 80) . '_' . bin2hex(random_bytes(16)) . '.' . $Extension;
+}
+
 function ImportImage() {
-	if ($_POST['ImgChoice']=='Select') { // then a locally stored image was chosen, return with image name
+	if (isset($_POST['ImgChoice']) and $_POST['ImgChoice']=='Select' and isset($_POST['ImgFileName']) and is_string($_POST['ImgFileName'])) {
 		$Rtn['result'] = 'success';
 		$Rtn['message'] = $_POST['ImgFileName'].RPT_IMP_ERMSG9;
 		$Rtn['filename'] = $_POST['ImgFileName'];
 		return $Rtn;
 	}
 	$Rtn['result'] = 'error';
-	if ($_FILES['imagefile']['error']) { // php error uploading file
+	if (!isset($_POST['ImgChoice']) or $_POST['ImgChoice'] !== 'Upload' or
+		!isset($_FILES['imagefile']['error'], $_FILES['imagefile']['name'], $_FILES['imagefile']['tmp_name'], $_FILES['imagefile']['size']) or
+		!is_int($_FILES['imagefile']['error']) or !is_string($_FILES['imagefile']['name']) or
+		!is_string($_FILES['imagefile']['tmp_name']) or !is_int($_FILES['imagefile']['size'])) {
+		$Rtn['message'] = RPT_IMP_ERMSG10;
+	} elseif ($_FILES['imagefile']['error']) { // php error uploading file
 		$Rtn['message'] = match ($_FILES['imagefile']['error']) {
 			'1'     => RPT_IMP_ERMSG1,
 			'2'     => RPT_IMP_ERMSG2,
@@ -531,18 +558,19 @@ function ImportImage() {
 		};
 	} elseif (!is_uploaded_file($_FILES['imagefile']['tmp_name'])) { // file uploaded
 		$Rtn['message'] = RPT_IMP_ERMSG10;
-	} elseif (mb_strpos($_FILES['imagefile']['type'],'image')===false) { // not an imsge file extension
-		$Rtn['message'] = RPT_IMP_ERMSG6;
 	} elseif ($_FILES['imagefile']['size']==0) { // report contains no data, error
 		$Rtn['message'] = RPT_IMP_ERMSG7;
+	} elseif (($Extension = ReportImageExtension($_FILES['imagefile']['name'], $_FILES['imagefile']['tmp_name'])) === null) {
+		$Rtn['message'] = RPT_IMAGEINVALID;
 	} else { // passed all error checking, save the image
-		$success = move_uploaded_file($_FILES['imagefile']['tmp_name'],DefRptPath.$_FILES['imagefile']['name']);
+		$Filename = ReportImageFilename($_FILES['imagefile']['name'], $Extension);
+		$success = move_uploaded_file($_FILES['imagefile']['tmp_name'], DefRptPath . $Filename);
 		if (!$success) { // someone tried to hack the script
 			$Rtn['message'] = 'Upload error. File cannot be processed, check directory permissions!';
 		} else {
 			$Rtn['result'] = 'success';
-			$Rtn['message'] = $_FILES['imagefile']['name'].RPT_IMP_ERMSG9;
-			$Rtn['filename'] = $_FILES['imagefile']['name'];
+			$Rtn['message'] = $Filename.RPT_IMP_ERMSG9;
+			$Rtn['filename'] = $Filename;
 		}
 	}
 	return $Rtn;
