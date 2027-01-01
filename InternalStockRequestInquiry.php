@@ -58,10 +58,8 @@ if (!isset($StockID) AND !isset($_POST['Search'])) {//The scripts is just opened
 		$LocResult = DB_query($SQL);
 		$LocationCounter = DB_num_rows($LocResult);
 		$LocalAllCtr = 0;//location all counter
-		$Locations = array();
 		if ($LocationCounter>0) {
 			while ($MyRow = DB_fetch_array($LocResult)) {
-				$Locations[] = $MyRow['loccode'];
 				if (isset($_POST['StockLocation'])){
 					if ($_POST['StockLocation'] == 'All' AND $LocalAllCtr == 0) {
 						$LocalAllCtr = 1;
@@ -82,14 +80,13 @@ if (!isset($StockID) AND !isset($_POST['Search'])) {//The scripts is just opened
 		} else {//there are possiblity that the user is the authorization person,lets figure things out
 
 			$SQL = "SELECT stockrequest.loccode,locations.locationname FROM stockrequest INNER JOIN locations ON stockrequest.loccode=locations.loccode
-				INNER JOIN department ON stockrequest.departmentid=department.departmentid WHERE department.authoriser='" . $_SESSION['UserID'] . "'";
+				INNER JOIN departments ON stockrequest.departmentid=departments.departmentid WHERE departments.authoriser='" . $_SESSION['UserID'] . "'";
 			$AuthResult = DB_query($SQL);
 			$LocationCounter = DB_num_rows($AuthResult);
 			if ($LocationCounter>0) {
 				$Authorizer = true;
 
 				while ($MyRow = DB_fetch_array($AuthResult)) {
-					$Locations[] = $MyRow['loccode'];
 					if (isset($_POST['StockLocation'])) {
 						if ($_POST['StockLocation'] == 'All' AND $LocalAllCtr==0) {
 							echo '<option value="All" selected="selected">' . __('All') . '</option>';
@@ -114,7 +111,6 @@ if (!isset($StockID) AND !isset($_POST['Search'])) {//The scripts is just opened
 				exit();
 			}
 		}
-		echo '<input type="hidden" name="Locations" value="' . serialize($Locations) . '" />';//store the locations for later using;
 		if (!isset($_POST['Authorized'])) {
 			$_POST['Authorized'] = 'All';
 		}
@@ -150,14 +146,12 @@ if (!isset($StockID) AND !isset($_POST['Search'])) {//The scripts is just opened
 			GROUP BY stockrequest.departmentid";//if a full request is need, the users must have all of those departments' authority
 	$DepResult = DB_query($SQL);
 	if (DB_num_rows($DepResult)>0) {
-		$Departments = array();
 		if (isset($_POST['Department']) AND $_POST['Department'] == 'All') {
 			echo '<option selected="selected" value="All">' . __('All') . '</option>';
 		} else {
 			echo '<option value="All">' . __('All') . '</option>';
 		}
 		while ($MyRow = DB_fetch_array($DepResult)) {
-			$Departments[] = $MyRow['departmentid'];
 			if (isset($_POST['Department']) AND ($_POST['Department'] == $MyRow['departmentid'])) {
 				echo '<option selected="selected" value="' . $MyRow['departmentid'] . '">' . $MyRow['description'] . '</option>';
 			} else {
@@ -166,7 +160,6 @@ if (!isset($StockID) AND !isset($_POST['Search'])) {//The scripts is just opened
 		}
 		echo '</select>
 			</field>';
-		echo '<input type="hidden" name="Departments" value="' . base64_encode(serialize($Departments)) . '" />';
 	} else {
 		prnMsg(__('There are no internal request result available for your or your department'),'error');
 		include(__DIR__ . '/includes/footer.php');
@@ -366,11 +359,24 @@ if (isset($StockItemsResult)){
 		//first the constraint of locations;
 		if ($_POST['StockLocation'] != 'All') {//retrieve the location data from current code
 			$SQL .= " WHERE stockrequest.loccode='" . $_POST['StockLocation'] . "'";
-		} else {//retrieve the location data from serialzed data
+		} else {
 			if (!in_array(19,$_SESSION['AllowedPageSecurityTokens'])) {
-				$Locations = unserialize($_POST['Locations']);
-				$Locations = implode("','",$Locations);
-				$SQL .= " WHERE stockrequest.loccode in ('" . $Locations . "')";
+				$SQL .= " WHERE (stockrequest.loccode IN (
+						SELECT locations.loccode FROM locations
+						INNER JOIN locationusers ON locationusers.loccode=locations.loccode
+						WHERE locationusers.userid='" . $_SESSION['UserID'] . "'
+							AND locationusers.canview=1 AND locations.internalrequest=1
+					) OR (
+						NOT EXISTS (SELECT locations.loccode FROM locations
+							INNER JOIN locationusers ON locationusers.loccode=locations.loccode
+							WHERE locationusers.userid='" . $_SESSION['UserID'] . "'
+								AND locationusers.canview=1 AND locations.internalrequest=1)
+						AND stockrequest.loccode IN (
+							SELECT sr.loccode FROM stockrequest sr
+							INNER JOIN departments d ON d.departmentid=sr.departmentid
+							WHERE d.authoriser='" . $_SESSION['UserID'] . "'
+						)
+					))";
 			} else {
 				$SQL .= " WHERE 1=1 ";
 			}
@@ -379,19 +385,7 @@ if (isset($StockItemsResult)){
 		if ($_POST['Authorized'] != 'All') {//no bothering for all
 			$SQL .= " AND authorised = '" . $_POST['Authorized'] . "'";
 		}
-		//the department: if the department is all, no bothering for this since user has no relation ship with department; but consider the efficency, we should use the departments to filter those no needed out
-		if ($_POST['Department'] == 'All') {
-			if (!in_array(19,$_SESSION['AllowedPageSecurityTokens'])) {
-
-				if (isset($_POST['Departments'])) {
-					$Departments = unserialize(base64_decode($_POST['Departments']));
-					$Departments = implode("','", $Departments);
-					$SQL .= " AND stockrequest.departmentid IN ('" . $Departments . "')";
-
-				} //IF there are no departments set,so forgot it
-
-			}
-		} else {
+		if ($_POST['Department'] != 'All') {
 			$SQL .= " AND stockrequest.departmentid='" . $_POST['Department'] . "'";
 		}
 		//Date from

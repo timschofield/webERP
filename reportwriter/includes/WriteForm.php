@@ -302,7 +302,10 @@ function BuildPDF($ReportID, $Prefs) {
 		ORDER BY seqnum";
 	$Result = DB_query($sql,'','',false,true);
 	while ($FieldValues = DB_fetch_assoc($Result)) {
-		$FieldValues['params'] = unserialize($FieldValues['params']);
+		$FieldValues['params'] = unserialize($FieldValues['params'], ['allowed_classes' => false]);
+		if (!is_array($FieldValues['params'])) {
+			return ['message' => RPT_BADDATA, 'level' => 'error'];
+		}
 		$FieldListings[] = $FieldValues;
 	}
 	// check for at least one field selected to show
