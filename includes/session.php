@@ -92,6 +92,16 @@ session_name($SessionName);
 session_start();
 $WebErpSessionType = 'web';
 
+if (!$AllowAnyone and ($_SERVER['REQUEST_METHOD'] ?? '') == 'POST') {
+	if (!isset($_POST['FormID'], $_SESSION['FormID']) or !is_string($_POST['FormID']) or !is_string($_SESSION['FormID']) or !hash_equals($_SESSION['FormID'], $_POST['FormID'])) {
+		unset($_POST['Language']);
+		include($PathPrefix . 'includes/LanguageSetup.php');
+		http_response_code(403);
+		echo __('This form was not submitted with a correct ID');
+		exit();
+	}
+}
+
 include($PathPrefix . 'includes/LanguageSetup.php');
 
 /// @todo instead of delegating to ConnectDB.php the handling of $_POST, do it here, so that that file can then be used
@@ -362,20 +372,6 @@ if (in_array(1, $_SESSION['AllowedPageSecurityTokens']) and count($_SESSION['All
 
 if ($FirstLogin and !$SupplierLogin and !$CustomerLogin and $_SESSION['ShowDashboard'] == 1) {
 	header('Location: ' . htmlspecialchars_decode($RootPath) . '/Dashboard.php');
-}
-
-/// @todo instead of checking for $_POST['CompanyNameField'], only disable this check on posts from Login.php, or
-///       at least make it harder for an attacker to disable the check, f.e. add a var in the session when displaying
-///       the form. Or just also do the check on Login...
-if (!isset($_POST['CompanyNameField']) and sizeof($_POST) > 0 and !$AllowAnyone) {
-	/* Security check to ensure that the form submitted is originally sourced from webERP with the FormID = $_SESSION['FormID'] - which is set before the first login */
-	if (!isset($_POST['FormID']) or ($_POST['FormID'] != $_SESSION['FormID'])) {
-		$Title = __('Error in form verification');
-		include('includes/header.php');
-		prnMsg(__('This form was not submitted with a correct ID'), 'error');
-		include('includes/footer.php');
-		exit();
-	}
 }
 
 /// @todo move to LoginFunctions.php

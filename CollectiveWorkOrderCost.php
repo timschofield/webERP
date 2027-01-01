@@ -23,14 +23,17 @@ echo '<form action="' . htmlspecialchars($_SERVER['PHP_SELF'],ENT_QUOTES,'UTF-8'
 
 if (isset($_POST['Submit'])) {//users have selected the WO to calculate and submit it
 		$WOSelected = '';
-		$i = 0;
 		foreach ($_POST as $Key=>$Value) {
 			if (substr($Key,0,3) == 'WO_'){
-				if ($i>0) $WOSelected .=",";
 				if ($Value == 'on') {
-					$WOSelected .= substr($Key,3);
+					$WorkOrder = substr($Key, 3);
+					if (!ctype_digit($WorkOrder)) {
+						prnMsg(__('Invalid work order number'), 'error');
+						include(__DIR__ . '/includes/footer.php');
+						exit();
+					}
+					$WOSelected .= ($WOSelected == '' ? '' : ',') . $WorkOrder;
 				}
-				$i++;
 			}
 		}
 		if (empty($WOSelected)) {

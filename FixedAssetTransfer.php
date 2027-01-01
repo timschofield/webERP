@@ -13,6 +13,10 @@ echo '<p class="page_title_text"><img src="'.$RootPath.'/css/'.$Theme.'/images/m
 foreach ($_POST as $AssetToMove => $Value) { //Value is not used?
 	if (mb_substr($AssetToMove,0,4)=='Move') { // the form variable is of the format MoveAssetID so need to strip the move bit off
 		$AssetID	= mb_substr($AssetToMove,4);
+		if (!ctype_digit($AssetID)) {
+			prnMsg(__('Invalid asset identifier'), 'error');
+			continue;
+		}
 		if (isset($_POST['Location' . $AssetID]) AND $_POST['Location' . $AssetID] != ''){
 			$SQL		= "UPDATE fixedassets
 						SET assetlocation='".$_POST['Location'.$AssetID] ."'

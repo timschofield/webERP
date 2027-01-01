@@ -57,7 +57,7 @@ if (isset($_POST['AddItems'])) {
 	foreach ($_POST as $Key => $Value) {
 		if (substr($Key, 0, 8) == 'StockID_') {
 			if ($_POST['Brand_' . substr($Key, 8) ] == '') {
-				prnMsg(__('Item') . ' ' . substr($Key, 8) . ' ' . __('does not have a brand selected and so cannot be added'), 'warn');
+				prnMsg(__('Item') . ' ' . htmlspecialchars(substr($Key, 8), ENT_QUOTES, 'UTF-8') . ' ' . __('does not have a brand selected and so cannot be added'), 'warn');
 			} else {
 				$Items[substr($Key, 8) ] = $_POST['Brand_' . substr($Key, 8) ];
 			}
@@ -67,11 +67,11 @@ if (isset($_POST['AddItems'])) {
 		$SQL = "INSERT INTO salescatprod (stockid,
 										salescatid,
 										brands_id)
-									VALUES ('" . $StockID . "',
+									VALUES ('" . DB_escape_string((string)$StockID) . "',
 										'" . $SelectedCategory . "',
 										'" . $Brand . "')";
 		$Result = DB_query($SQL);
-		prnMsg(__('Item') . ' ' . $StockID . ' ' . __('has been added'), 'success');
+		prnMsg(__('Item') . ' ' . htmlspecialchars((string)$StockID, ENT_QUOTES, 'UTF-8') . ' ' . __('has been added'), 'success');
 	}
 	$_GET['Select'] = 'Yes';
 }

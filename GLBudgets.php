@@ -20,6 +20,11 @@ if (isset($_POST['Update'])) {
 	foreach ($_POST as $Key => $Value) {
 		if (mb_substr($Key, 0, 6) == 'Period') {
 			$Period = mb_substr($Key, 6);
+			if (!ctype_digit($Period)) {
+				prnMsg(__('Invalid budget period'), 'error');
+				include(__DIR__ . '/includes/footer.php');
+				exit();
+			}
 			$Amount = $Value;
 			$UpdateSQL[] = "UPDATE glbudgetdetails SET amount='" . $Amount . "'
 							WHERE headerid='" . $SelectedBudget . "'

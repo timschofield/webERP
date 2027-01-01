@@ -34,7 +34,7 @@ if (isset($_POST['Go1']) or isset($_POST['Go2']) or isset($_POST['Go']) or isset
 }
 if (isset($_POST['JustSelectedACustomer'])) {
 	if (isset($_POST['SubmitCustomerSelection'])) {
-		foreach ($_POST['SubmitCustomerSelection'] as $CustomerID => $BranchCode) $_SESSION['CustomerID'] = $CustomerID;
+		foreach ($_POST['SubmitCustomerSelection'] as $CustomerID => $BranchCode) $_SESSION['CustomerID'] = DB_escape_string(htmlspecialchars((string)$CustomerID, ENT_QUOTES, 'UTF-8'));
 		$_SESSION['BranchCode'] = $BranchCode;
 	} elseif (!isset($_POST['Search'])){
 		prnMsg(__('Unable to identify the selected customer'), 'error');

@@ -19,6 +19,11 @@ if (isset($_POST['Add'])) {
 	foreach ($_POST as $Key => $Value) {
 		if (substr($Key, 0, 7) == 'Payment') {
 			$ID = substr($Key, 7);
+			if (!ctype_digit($ID)) {
+				prnMsg(__('Invalid payment identifier'), 'error');
+				include(__DIR__ . '/includes/footer.php');
+				exit();
+			}
 			$SQL = "SELECT regularpayments.bankaccountcode,
 							regularpayments.glcode,
 							regularpayments.tag,
