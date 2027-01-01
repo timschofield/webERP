@@ -173,11 +173,14 @@ Below the default security roles and page security values are set out. However, 
 10 - GL Journals, COA, sales/COGS GL postings, terms, cost update, company prefs<br />
 11 - Pricing &amp; Inventory locations, categories, receiving &amp; adjustments<br />
 12 - No Used<br />
-13 - Not Used<br />
+13 - Not used in 3.0.5; report designer by default in newer installations<br />
 14 - Not Used<br />
 15 - User management, System Admin setup &amp; utilities<br />
 
 <h2><a id="PageSecurity">PageSecurity values: Defaults for webERP</a></h4>
+
+<p>ReportCreator.php uses its configured script security token (13 by default).
+For this page the security setting is keyed by the basename ReportCreator.php.</p>
 
 <table border="2">
 <tbody>
@@ -223,7 +226,6 @@ Below the default security roles and page security values are set out. However, 
 <tr><td>PrintCustOrder_generic.php</td><td>2</td></tr>
 <tr><td>PrintCustOrder.php</td><td>2</td></tr>
 <tr><td>PrintCustStatements.php</td><td>2</td></tr>
-<tr><td>reportwriter/admin/ReportCreator.php</td><td>2</td></tr>
 <tr><td>SalesAnalReptCols.php</td><td>2</td></tr>
 <tr><td>SalesAnalRepts.php</td><td>2</td></tr>
 <tr><td>SalesAnalysis_UserDefined.php</td><td>2</td></tr>
@@ -332,6 +334,7 @@ Below the default security roles and page security values are set out. However, 
 <tr><td>StockTransferControlled.php</td><td>11</td></tr>
 <tr><td>StockTransfers.php</td><td>11</td></tr>
 <tr><td>TaxAuthorityRates.php</td><td>11</td></tr>
+<tr><td>reportwriter/admin/ReportCreator.php</td><td>13</td></tr>
 <tr><td>EDISendInvoices.php</td><td>15</td></tr>
 <tr><td>PaymentMethods.php</td><td>15</td></tr>
 <tr><td>SalesTypes.php</td><td>15</td></tr>

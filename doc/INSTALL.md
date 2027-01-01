@@ -383,8 +383,8 @@ Configure the web server to prevent execution of PHP and other scripts anywhere 
 `companies/`, including existing and newly created company directories. Receipt files are
 otherwise directly accessible without logging in; restrict access at the web server if they
 contain confidential information. After upgrading, audit existing
-`companies/<company>/expenses_receipts/` directories for unexpected executable files: upload
-validation does not remove files uploaded before the fix.
+`companies/<company>/expenses_receipts/` and `companies/<company>/reportwriter/` directories
+for unexpected executable files: upload validation does not remove files uploaded before the fix.
 
 
 ## Legal

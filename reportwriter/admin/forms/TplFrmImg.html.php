@@ -36,7 +36,7 @@ if (!isset($PathPrefix)) {
 	<tr>
 	  <td><p>
 		<label><input type="radio" name="ImgChoice" value="Upload"></label></p></td>
-	  <td><input type="file" name="imagefile"></td>
+	  <td><input type="file" name="imagefile" accept=".jpg,.jpeg,.png,.gif"></td>
     </tr>
 	<tr>
 	  <td><p>

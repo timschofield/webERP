@@ -204,6 +204,7 @@ define('RPT_FORMSELECT',__('Form Selection'));
 define('RPT_GRPLIST',__('Grouping List'));
 define('RPT_HEIGHT',__('Height'));
 define('RPT_IMAGECUR',__('Current Image'));
+define('RPT_IMAGEINVALID',__('The uploaded file must be a JPEG, PNG or GIF image with a matching extension.'));
 define('RPT_IMAGESEL',__('Image Selection'));
 define('RPT_IMAGESTORED',__('Select Stored Image'));
 define('RPT_IMAGEDIM',__('Image  Dimensions (mm)'));
