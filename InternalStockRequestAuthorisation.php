@@ -10,29 +10,48 @@ include(__DIR__ . '/includes/header.php');
 echo '<p class="page_title_text"><img src="'.$RootPath.'/css/'.$Theme.'/images/transactions.png" title="' . $Title . '" alt="" />' . ' ' . $Title . '</p>';
 
 if (isset($_POST['UpdateAll'])) {
+	$Requests = array();
 	foreach ($_POST as $POSTVariableName => $POSTValue) {
-		if (mb_substr($POSTVariableName,0,6)=='status') {
-			$RequestNo=mb_substr($POSTVariableName,6);
-			$SQL="UPDATE stockrequest
-					SET authorised='1'
-					WHERE dispatchid='" . $RequestNo . "'";
-			$Result = DB_query($SQL);
+		if (preg_match('/^status([0-9]+)$/D', (string)$POSTVariableName, $Matches)) {
+			$Requests[$Matches[1]]['authorise'] = true;
+		} elseif (preg_match('/^([0-9]+)cancel([0-9]+)$/D', (string)$POSTVariableName, $Matches)) {
+			$Requests[$Matches[1]]['cancel'][] = $Matches[2];
+		} elseif (strpos((string)$POSTVariableName, 'status') === 0 or strpos((string)$POSTVariableName, 'cancel') !== false) {
+			prnMsg(__('Invalid stock request identifier'), 'error');
 		}
-		if (strpos($POSTVariableName, 'cancel')!== false) {
-			$CancelItems = explode('cancel', $POSTVariableName);
- 			$SQL = "UPDATE stockrequestitems
- 						SET completed=1
- 						WHERE dispatchid='" . $CancelItems[0] . "'
- 						AND dispatchitemsid='" . $CancelItems[1] . "'";
- 			$Result = DB_query($SQL);
- 			$Result = DB_query("SELECT stockid FROM stockrequestitems WHERE completed=0 AND dispatchid='" . $CancelItems[0] . "'");
- 			if (DB_num_rows($Result) ==0){
-				$Result = DB_query("UPDATE stockrequest
-									SET authorised='1'
-									WHERE dispatchid='" . $CancelItems[0] . "'");
-			}
+	}
 
- 		}
+	foreach ($Requests as $RequestNo => $Request) {
+		DB_Txn_Begin();
+		$SQL = "SELECT stockrequest.dispatchid
+				FROM stockrequest
+				INNER JOIN departments ON departments.departmentid=stockrequest.departmentid
+				INNER JOIN locationusers ON locationusers.loccode=stockrequest.loccode
+				WHERE stockrequest.dispatchid='" . $RequestNo . "'
+					AND stockrequest.authorised=0
+					AND stockrequest.closed=0
+					AND departments.authoriser='" . $_SESSION['UserID'] . "'
+					AND locationusers.userid='" . $_SESSION['UserID'] . "'
+					AND locationusers.canupd=1
+				FOR UPDATE";
+		$Result = DB_query($SQL, '', '', true);
+		if (DB_num_rows($Result) == 0) {
+			DB_Txn_Rollback();
+			prnMsg(__('The stock request is not available for authorisation'), 'error');
+			continue;
+		}
+		if (isset($Request['cancel'])) {
+			foreach ($Request['cancel'] as $ItemNo) {
+				$SQL = "UPDATE stockrequestitems SET completed=1
+						WHERE dispatchid='" . $RequestNo . "' AND dispatchitemsid='" . $ItemNo . "'";
+				DB_query($SQL, '', '', true);
+			}
+			$Result = DB_query("SELECT stockid FROM stockrequestitems WHERE completed=0 AND dispatchid='" . $RequestNo . "'", '', '', true);
+		}
+		if (isset($Request['authorise']) or (isset($Request['cancel']) and DB_num_rows($Result) == 0)) {
+			DB_query("UPDATE stockrequest SET authorised='1' WHERE dispatchid='" . $RequestNo . "'", '', '', true);
+		}
+		DB_Txn_Commit();
 	}
 }
 

@@ -14,10 +14,22 @@ echo '<p class="page_title_text"><img src="' . $RootPath . '/css/' . $Theme . '/
 
 if (isset($_POST['UpdateAll'])) {
 	foreach ($_POST as $key => $Value) {
-		if (mb_strpos($key, 'Qty')) {
-			$RequestID = mb_substr($key, 0, mb_strpos($key, 'Qty'));
-			$LineID = mb_substr($key, mb_strpos($key, 'Qty') + 3);
+		if (mb_strpos((string)$key, 'Qty') !== false) {
+			if (!preg_match('/^([0-9]+)Qty([0-9]+)$/D', (string)$key, $Matches)) {
+				prnMsg(__('Invalid stock request identifier'), 'error');
+				continue;
+			}
+			$RequestID = $Matches[1];
+			$LineID = $Matches[2];
+			if (!is_string($Value)) {
+				prnMsg(__('Invalid quantity'), 'error');
+				continue;
+			}
 			$Quantity = filter_number_format($_POST[$RequestID . 'Qty' . $LineID]);
+			if (!is_numeric($Quantity) or !is_finite((float)$Quantity)) {
+				prnMsg(__('Invalid quantity'), 'error');
+				continue;
+			}
 			$StockID = $_POST[$RequestID . 'StockID' . $LineID];
 			$Location = $_POST[$RequestID . 'Location' . $LineID];
 			$Department = $_POST[$RequestID . 'Department' . $LineID];

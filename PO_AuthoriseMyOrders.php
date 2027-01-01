@@ -18,6 +18,10 @@ if (isset($_POST['UpdateAll'])) {
 	foreach ($_POST as $key => $Value) {
 		if (mb_substr($key,0,6)=='Status') {
 			$OrderNo=mb_substr($key,6);
+			if (!ctype_digit($OrderNo)) {
+				prnMsg(__('Invalid purchase order number'), 'error');
+				continue;
+			}
 			$Status=$_POST['Status'.$OrderNo];
 			$Comment=date($_SESSION['DefaultDateFormat']).' - '.__('Authorised by').' <a href="mailto:' . $EmailRow['email'].'">' . $_SESSION['UserID'] . '</a><br />' . html_entity_decode($_POST['comment'],ENT_QUOTES,'UTF-8');
 			$SQL="UPDATE purchorders

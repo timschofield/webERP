@@ -18,7 +18,7 @@ if ($AllowDemoMode) {
 if (isset($_POST['Update'])) {
 	foreach ($_POST as $ScriptName => $PageSecurityValue) {
 		if ($ScriptName != 'Update' and $ScriptName != 'FormID') {
-			$ScriptName = mb_substr($ScriptName, 0, mb_strlen($ScriptName) - 4) . '.php';
+			$ScriptName = DB_escape_string(mb_substr($ScriptName, 0, mb_strlen($ScriptName) - 4) . '.php');
 			$SQL = "UPDATE scripts SET pagesecurity='" . $PageSecurityValue . "' WHERE script='" . $ScriptName . "'";
 			$UpdateResult = DB_query($SQL, __('Could not update the Script Security Token assigned to the script because'));
 		}

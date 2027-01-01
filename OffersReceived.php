@@ -149,6 +149,11 @@ if (!isset($_POST['submit']) and isset($_POST['supplierid'])) {
 	foreach ($_POST as $key => $Value) {
 		if (mb_substr($key, 0, 6) == 'action') {
 			$OfferID = mb_substr($key, 6);
+			if (!ctype_digit($OfferID)) {
+				prnMsg(__('Invalid offer identifier'), 'error');
+				include(__DIR__ . '/includes/footer.php');
+				exit();
+			}
 			switch ($Value) {
 				case 1:
 					$Accepts[] = $OfferID;
