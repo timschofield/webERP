@@ -379,6 +379,13 @@ Note: Once you have installed webERP it is important to remove the installer fil
 install directory and all the scripts underneath it. It is also wise to change the permissions on the
 `config.php` file to ensure that it can no longer be written to by the web-server.
 
+Configure the web server to prevent execution of PHP and other scripts anywhere under
+`companies/`, including existing and newly created company directories. Receipt files are
+otherwise directly accessible without logging in; restrict access at the web server if they
+contain confidential information. After upgrading, audit existing
+`companies/<company>/expenses_receipts/` directories for unexpected executable files: upload
+validation does not remove files uploaded before the fix.
+
 
 ## Legal
 

@@ -1,5 +1,19 @@
 <?php
 
+function PettyCashReceiptAllowedExtensions(): array {
+	return ['png', 'jpg', 'jpeg', 'pdf', 'doc', 'docx', 'xls', 'xlsx'];
+}
+
+function PettyCashReceiptIsAllowed(string $Name, string $MimeType): bool {
+	$AllowedMimeTypes = [
+		'image/png', 'image/jpeg', 'application/pdf', 'application/msword',
+		'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+		'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+	];
+	return in_array(strtolower(pathinfo($Name, PATHINFO_EXTENSION)), PettyCashReceiptAllowedExtensions(), true)
+		and in_array($MimeType, $AllowedMimeTypes, true);
+}
+
 function GetPettyCashReceiptPath(int|string $CashDetail): ?string {
 	global $PathPrefix;
 

@@ -5,16 +5,15 @@ require(__DIR__ . '/includes/session.php');
 $Title = __('Claim Petty Cash Expenses From Tab');
 $ViewTopic = 'PettyCash';
 $BookMark = 'ExpenseClaim';
-include(__DIR__ . '/includes/header.php');
 
 include(__DIR__ . '/includes/SQL_CommonFunctions.php');
 include(__DIR__ . '/includes/PettyCashReceipts.php');
 
 if (isset($_POST['Date'])){$_POST['Date'] = ConvertSQLDate($_POST['Date']);}
 
-if (isset($_POST['SelectedTabs'])) {
+if (isset($_POST['SelectedTabs']) and is_string($_POST['SelectedTabs'])) {
 	$SelectedTabs = mb_strtoupper($_POST['SelectedTabs']);
-} elseif (isset($_GET['SelectedTabs'])) {
+} elseif (isset($_GET['SelectedTabs']) and is_string($_GET['SelectedTabs'])) {
 	$SelectedTabs = mb_strtoupper($_GET['SelectedTabs']);
 }
 if (isset($_POST['SelectedIndex'])) {
@@ -36,6 +35,41 @@ if (isset($_POST['Cancel'])) {
 	unset($_POST['Notes']);
 	unset($_FILES['Receipt']);
 }
+
+$AccessDenied = false;
+if (isset($SelectedTabs) and $SelectedTabs !== '') {
+	$SQL = "SELECT tabcode FROM pctabs
+		WHERE tabcode='" . $SelectedTabs . "' AND usercode='" . $_SESSION['UserID'] . "'";
+	$Result = DB_query($SQL);
+	$AccessDenied = DB_num_rows($Result) != 1;
+} elseif (isset($_POST['submit']) or isset($_GET['edit']) or isset($_GET['delete'])) {
+	$AccessDenied = true;
+}
+if (isset($SelectedIndex)) {
+	if (!isset($SelectedTabs) or $SelectedTabs === '' or !is_string($SelectedIndex) or !ctype_digit($SelectedIndex)) {
+		$AccessDenied = true;
+	} elseif (!$AccessDenied) {
+		$SQL = "SELECT pcashdetails.counterindex FROM pcashdetails
+			INNER JOIN pcexpenses ON pcexpenses.codeexpense=pcashdetails.codeexpense
+			WHERE pcashdetails.counterindex='" . $SelectedIndex . "'
+				AND pcashdetails.tabcode='" . $SelectedTabs . "'
+				AND pcashdetails.authorized='1000-01-01'";
+		$Result = DB_query($SQL);
+		$AccessDenied = DB_num_rows($Result) != 1;
+	}
+} elseif (isset($_GET['edit']) or isset($_GET['delete'])) {
+	$AccessDenied = true;
+}
+if ($AccessDenied) {
+	http_response_code(403);
+	include(__DIR__ . '/includes/header.php');
+	prnMsg(__('The petty cash tab or expense is not available for this user'), 'error');
+	include(__DIR__ . '/includes/footer.php');
+	exit();
+}
+
+include(__DIR__ . '/includes/header.php');
+
 if (isset($_POST['Process'])) {
 	if ($_POST['SelectedTabs'] == '') {
 		prnMsg(__('You have not selected a tab to claim the expenses on'), 'error');
@@ -49,7 +83,7 @@ if (isset($_POST['Go'])) {
 	}
 }
 //Define receipt attachment upload functions and variables which are used in various places within script
-$ReceiptSupportedExt = array('png','jpg','jpeg','pdf','doc','docx','xls','xlsx'); //Supported file extensions
+$ReceiptSupportedExt = PettyCashReceiptAllowedExtensions();
 $ReceiptDir = $PathPrefix . 'companies/' . $_SESSION['DatabaseName'] . '/expenses_receipts/'; //Receipts upload directory
 if (isset($_POST['submit'])) {
 	//initialise no input errors assumed initially before we test
@@ -68,6 +102,41 @@ if (isset($_POST['submit'])) {
 		$InputError = 1;
 		prnMsg(__('The date input is not in the correct format'), 'error');
 	}
+	if (isset($_FILES['Receipt']) and (!is_string($_FILES['Receipt']['name']) or $_FILES['Receipt']['name'] !== '')) {
+		$UploadOriginalName = $_FILES['Receipt']['name'];
+		$UploadTempName = $_FILES['Receipt']['tmp_name'];
+		$UploadSize = $_FILES['Receipt']['size'];
+		$UploadType = $_FILES['Receipt']['type'];
+		$UploadError = $_FILES['Receipt']['error'];
+		$UploadMessage = '';
+		if (!is_string($UploadOriginalName) or !is_string($UploadType) or !is_string($UploadTempName) or !is_int($UploadError) or !is_int($UploadSize)) {
+			$UploadMessage = __('File type not accepted. Only the following file types can be attached') . ': ' . implode(', ', $ReceiptSupportedExt);
+		} elseif ($UploadError == 1) {
+			$UploadMessage = __('The uploaded file exceeds the upload_max_filesize directive in php.ini. Please contact your system administrator.');
+		} elseif ($UploadError == 2 or $UploadSize > ($_SESSION['MaxImageSize'] * 1024)) {
+			$UploadMessage = __('The uploaded file exceeds the maximum file size of') . ' ' . $_SESSION['MaxImageSize'] . 'KB';
+		} elseif ($UploadError == 3) {
+			$UploadMessage = __('The uploaded file was only partially uploaded. Please try again.');
+		} elseif ($UploadError == 4) {
+			$UploadMessage = __('No file was uploaded');
+		} elseif ($UploadError == 6) {
+			$UploadMessage = __('A necessary temporary folder is missing. Please contact your system administrator.');
+		} elseif ($UploadError == 7) {
+			$UploadMessage = __('Cannot write file to disk. Please contact your system administrator.');
+		} elseif ($UploadError == 8) {
+			$UploadMessage = __('The file upload was stopped by a PHP extension. Please contact your system administrator.');
+		} elseif ($UploadError != 0) {
+			$UploadMessage = __('Undefined error');
+		} elseif (!PettyCashReceiptIsAllowed($UploadOriginalName, $UploadType)) {
+			$UploadMessage = __('File type not accepted. Only the following file types can be attached') . ': ' . implode(', ', $ReceiptSupportedExt);
+		} elseif (!is_uploaded_file($UploadTempName)) {
+			$UploadMessage = __('No file was uploaded');
+		}
+		if ($UploadMessage !== '') {
+			$InputError = 1;
+			prnMsg($UploadMessage, 'warn');
+		}
+	}
 	if (isset($SelectedIndex) and $InputError != 1) { //Edit
 		$SQL = "UPDATE pcashdetails
 			SET date = '" . FormatDateForSQL($_POST['Date']) . "',
@@ -81,7 +150,7 @@ if (isset($_POST['submit'])) {
 		foreach ($_POST as $Index => $Value) {
 			if (substr($Index, 0, 5) == 'index') {
 				$Index = $Value;
-				$SQL = "UPDATE pcashdetailtaxes SET pccashdetail='" . $_POST['PcCashDetail' . $Index] . "',
+				$SQL = "UPDATE pcashdetailtaxes SET pccashdetail='" . $SelectedIndex . "',
 													calculationorder='" . $_POST['CalculationOrder' . $Index] . "',
 													description='" . $_POST['Description' . $Index] . "',
 													taxauthid='" . $_POST['TaxAuthority' . $Index] . "',
@@ -89,7 +158,7 @@ if (isset($_POST['submit'])) {
 													taxontax='" . $_POST['TaxOnTax' . $Index] . "',
 													taxrate='" . $_POST['TaxRate' . $Index] . "',
 													amount='" . -$_POST['TaxAmount' . $Index] . "'
-												WHERE counterindex='" . $Index ."'";
+												WHERE counterindex='" . $Index . "' AND pccashdetail='" . $SelectedIndex . "'";
 				$Result = DB_query($SQL);
 			}
 		}
@@ -104,104 +173,6 @@ if (isset($_POST['submit'])) {
 									)";
 			$Result = DB_query($SQL);
 		}
-		if (isset($_FILES['Receipt']) and $_FILES['Receipt']['name'] != '') {
-			$UploadOriginalName = $_FILES['Receipt']['name'];
-			$UploadTempName = $_FILES['Receipt']['tmp_name'];
-			$UploadSize = $_FILES['Receipt']['size'];
-			$UploadType = $_FILES['Receipt']['type'];
-			$UploadError = $_FILES['Receipt']['error'];
-			$UploadTheFile = 'Yes'; //Assume all is well to start off with, but check for the worst
-			$ReceiptSupportedMime = array('image/png','image/jpeg','application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); //list of support mime types, corresponding to the list of support file extensions in $ReceiptSupportedExt
-			if ($UploadSize > ($_SESSION['MaxImageSize'] * 1024)) { //Server-side file size check. This will usually be caught by $UploadError == 2 (MAX_FILE_SIZE), but we must not trust the user.
-				prnMsg(__('The uploaded file exceeds the maximum file size of') . ' ' . $_SESSION['MaxImageSize'] . 'KB', 'warn');
-				$UploadTheFile = 'No';
-			} elseif (!in_array($UploadType, $ReceiptSupportedMime) and $UploadError != 2) { //File type check. If $UploadError == 2, then $UploadType will be empty.
-				prnMsg(__('File type not accepted. Only the following file types can be attached') . ': ' . implode(', ', $ReceiptSupportedExt), 'warn');
-				$UploadTheFile = 'No';
-			} elseif ($UploadError == 1 ) {  //upload_max_filesize error check
-				prnMsg(__('The uploaded file exceeds the upload_max_filesize directive in php.ini. Please contact your system administrator.'), 'warn');
-				$UploadTheFile ='No';
-			} elseif ($UploadError == 2 ) {  //Client-side file size error check (MAX_FILE_SIZE)
-				prnMsg(__('The uploaded file exceeds the maximum file size of') . ' ' . $_SESSION['MaxImageSize'] . 'KB', 'warn');
-				$UploadTheFile ='No';
-			} elseif ($UploadError == 3 ) {  //Partial upload error check
-				prnMsg( __('The uploaded file was only partially uploaded. Please try again.'), 'warn');
-				$UploadTheFile ='No';
-			} elseif ($UploadError == 4 ) {  //No file uploaded error check
-				prnMsg( __('No file was uploaded'), 'warn');
-				$UploadTheFile ='No';
-			} elseif ($UploadError == 5 ) {  //Undefined error check
-				prnMsg( __('Undefined error'), 'warn');
-				$UploadTheFile ='No';
-			} elseif ($UploadError == 6 ) {  //Temp directory error check
-				prnMsg( __('A necessary temporary folder is missing. Please contact your system administrator.'), 'warn');
-				$UploadTheFile ='No';
-			} elseif ($UploadError == 7 ) {  //Disk write failure error check
-				prnMsg( __('Cannot write file to disk. Please contact your system administrator.'), 'warn');
-				$UploadTheFile ='No';
-			} elseif ($UploadError == 8 ) {  //Upload stopped by PHP extension error check
-				prnMsg( __('The file upload was stopped by a PHP extension. Please contact your system administrator.'), 'warn');
-				$UploadTheFile ='No';
-			}
-			if ($UploadTheFile == 'Yes') { //Passed all the above validation
-				$ReceiptSQL = "SELECT hashfile,
-								extension
-								FROM pcreceipts
-								WHERE pccashdetail='" . $SelectedIndex . "'
-								LIMIT 1";
-					$ReceiptResult = DB_query($ReceiptSQL);
-					$ReceiptRow = DB_fetch_assoc($ReceiptResult);
-				if (DB_num_rows($ReceiptResult) > 0) { //If expenses record already has an uploaded receipt
-					//Delete existing receipt files from directory
-					$ReceiptHash = $ReceiptRow['hashfile'];
-					$ReceiptExt = $ReceiptRow['extension'];
-					$ReceiptFileName = $ReceiptHash . '.' . $ReceiptExt;
-					$ReceiptPath = $ReceiptDir . $ReceiptFileName;
-					unlink($ReceiptPath);
-					//Upload the new receipt file.
-					if (!file_exists($ReceiptDir)) { //Create the receipts directory if it doesn't already exist
-					mkdir($ReceiptDir, 0775, true);
-					}
-					$ReceiptHash = md5(md5_file($UploadTempName) . microtime()); //MD5 hash of uploaded file with timestamp
-					$ReceiptExt = strtolower(pathinfo($UploadOriginalName, PATHINFO_EXTENSION)); //Grab the file extension of the uploaded file
-					$ReceiptFileName = $ReceiptHash . '.' . $ReceiptExt; //Rename the uploaded file with the expenses index number
-					$ReceiptPath = $ReceiptDir . $ReceiptFileName;
-					move_uploaded_file($UploadTempName, $ReceiptPath); //Move the uploaded file from the temp directory to the receipts directory
-					//Update receipt file info in database
-					$ReceiptSQL = "UPDATE pcreceipts SET hashfile='" . $ReceiptHash . "',
-													type='" . $UploadType . "',
-													extension='" . $ReceiptExt . "',
-													size=" . $UploadSize . "
-												WHERE pccashdetail='" . $SelectedIndex . "'";
-					$ReceiptResult = DB_query($ReceiptSQL);
-				} else { //If expenses record does not already have an uploaded receipt
-					if (!file_exists($ReceiptDir)) { //Create the receipts directory if it doesn't already exist
-					mkdir($ReceiptDir, 0775, true);
-					}
-					$ReceiptExt = strtolower(pathinfo($UploadOriginalName, PATHINFO_EXTENSION)); //Grab the file extension of the uploaded file
-					$ReceiptHash = md5(md5_file($UploadTempName) . microtime()); //MD5 hash of uploaded file with timestamp
-					$ReceiptFileName = $ReceiptHash . '.' . $ReceiptExt; //Rename the uploaded file with the expenses index number
-					$ReceiptPath = $ReceiptDir . $ReceiptFileName;
-					move_uploaded_file($UploadTempName, $ReceiptPath); //Move the uploaded file from the temp directory to the receipts directory
-					$ReceiptSQL = "INSERT INTO pcreceipts (counterindex,
-													pccashdetail,
-													hashfile,
-													type,
-													extension,
-													size
-												) VALUES (
-													NULL,
-													'" . $SelectedIndex . "',
-													'" . $ReceiptHash . "',
-													'" . $UploadType . "',
-													'" . $ReceiptExt . "',
-													" . $UploadSize . "
-													)";
-					$ReceiptResult = DB_query($ReceiptSQL);
-				}
-			}
-		}
-		prnMsg($Msg, 'success');
 	} elseif ($InputError != 1) {
 		// First check the type is not being duplicated
 		// Add new record on submit
@@ -215,7 +186,7 @@ if (isset($_POST['submit'])) {
 										purpose,
 										notes)
 								VALUES (NULL,
-										'" . $_POST['SelectedTabs'] . "',
+										'" . $SelectedTabs . "',
 										'" . FormatDateForSQL($_POST['Date']) . "',
 										'" . $_POST['SelectedExpense'] . "',
 										'" . -filter_number_format($_POST['Amount']) . "',
@@ -224,7 +195,7 @@ if (isset($_POST['submit'])) {
 										'" . $_POST['Purpose'] . "',
 										'" . $_POST['Notes'] . "'
 										)";
-		$Msg = __('The expense claim on tab') . ' ' . $_POST['SelectedTabs'] . ' ' . __('has been created');
+		$Msg = __('The expense claim on tab') . ' ' . $SelectedTabs . ' ' . __('has been created');
 		$Result = DB_query($SQL);
 		$SelectedIndex = DB_Last_Insert_ID('pcashdetails', 'counterindex');
 
@@ -264,74 +235,36 @@ if (isset($_POST['submit'])) {
 				$Result = DB_query($SQL);
 			}
 		}
+	}
+	if ($InputError != 1) {
 		if (isset($_FILES['Receipt']) and $_FILES['Receipt']['name'] != '') {
-			$UploadOriginalName = $_FILES['Receipt']['name'];
-			$UploadTempName = $_FILES['Receipt']['tmp_name'];
-			$UploadSize = $_FILES['Receipt']['size'];
-			$UploadType = $_FILES['Receipt']['type'];
-			$UploadError = $_FILES['Receipt']['error'];
-			$UploadTheFile = 'Yes'; //Assume all is well to start off with, but check for the worst
-			$ReceiptSupportedMime = array('image/png','image/jpeg','application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); //list of support mime types, corresponding to the list of support file extensions in $ReceiptSupportedExt
-			if ($UploadSize > ($_SESSION['MaxImageSize'] * 1024)) { //Server-side file size check. This will usually be caught by $UploadError == 2 (MAX_FILE_SIZE), but we must not trust the user.
-				prnMsg(__('The uploaded file exceeds the maximum file size of') . ' ' . $_SESSION['MaxImageSize'] . 'KB', 'warn');
-				$UploadTheFile = 'No';
-			} elseif (!in_array($UploadType, $ReceiptSupportedMime) and $UploadError != 2) { //File type check. If $UploadError == 2, then $UploadType will be empty.
-				prnMsg(__('File type not accepted. Only the following file types can be attached') . ': ' . implode(', ', $ReceiptSupportedExt), 'warn');
-				$UploadTheFile = 'No';
-			} elseif ($UploadError == 1 ) {  //upload_max_filesize error check
-				prnMsg(__('The uploaded file exceeds the upload_max_filesize directive in php.ini. Please contact your system administrator.'), 'warn');
-				$UploadTheFile ='No';
-			} elseif ($UploadError == 2 ) {  //Client-side file size error check (MAX_FILE_SIZE)
-				prnMsg(__('The uploaded file exceeds the maximum file size of') . ' ' . $_SESSION['MaxImageSize'] . 'KB', 'warn');
-				$UploadTheFile ='No';
-			} elseif ($UploadError == 3 ) {  //Partial upload error check
-				prnMsg( __('The uploaded file was only partially uploaded. Please try again.'), 'warn');
-				$UploadTheFile ='No';
-			} elseif ($UploadError == 4 ) {  //No file uploaded error check
-				prnMsg( __('No file was uploaded'), 'warn');
-				$UploadTheFile ='No';
-			} elseif ($UploadError == 5 ) {  //Undefined error check
-				prnMsg( __('Undefined error'), 'warn');
-				$UploadTheFile ='No';
-			} elseif ($UploadError == 6 ) {  //Temp directory error check
-				prnMsg( __('A necessary temporary folder is missing. Please contact your system administrator.'), 'warn');
-				$UploadTheFile ='No';
-			} elseif ($UploadError == 7 ) {  //Disk write failure error check
-				prnMsg( __('Cannot write file to disk. Please contact your system administrator.'), 'warn');
-				$UploadTheFile ='No';
-			} elseif ($UploadError == 8 ) {  //Upload stopped by PHP extension error check
-				prnMsg( __('The file upload was stopped by a PHP extension. Please contact your system administrator.'), 'warn');
-				$UploadTheFile ='No';
-			}
-			if ($UploadTheFile == 'Yes') { //Passed all the above validation
-				if (!file_exists($ReceiptDir)) { //Create the receipts directory if it doesn't already exist
-				mkdir($ReceiptDir, 0775, true);
+			$ReceiptSQL = "SELECT hashfile, extension FROM pcreceipts
+				WHERE pccashdetail='" . $SelectedIndex . "' LIMIT 1";
+			$ReceiptResult = DB_query($ReceiptSQL);
+			$OldReceipt = DB_fetch_assoc($ReceiptResult);
+			$ReceiptHash = md5(md5_file($UploadTempName) . microtime());
+			$ReceiptExt = strtolower(pathinfo($UploadOriginalName, PATHINFO_EXTENSION));
+			$ReceiptPath = $ReceiptDir . $ReceiptHash . '.' . $ReceiptExt;
+			if ((!is_dir($ReceiptDir) and !mkdir($ReceiptDir, 0775, true) and !is_dir($ReceiptDir))
+				or !move_uploaded_file($UploadTempName, $ReceiptPath)) {
+				prnMsg(__('The expense was saved, but the receipt could not be uploaded. Please contact your system administrator.'), 'error');
+			} else {
+				if ($OldReceipt) {
+					$ReceiptSQL = "UPDATE pcreceipts SET hashfile='" . $ReceiptHash . "',
+						type='" . $UploadType . "', extension='" . $ReceiptExt . "', size=" . $UploadSize . "
+						WHERE pccashdetail='" . $SelectedIndex . "'";
+				} else {
+					$ReceiptSQL = "INSERT INTO pcreceipts (pccashdetail, hashfile, type, extension, size)
+						VALUES ('" . $SelectedIndex . "', '" . $ReceiptHash . "', '" . $UploadType . "',
+							'" . $ReceiptExt . "', " . $UploadSize . ")";
 				}
-				$ReceiptHash = md5(md5_file($UploadTempName) . microtime()); //MD5 hash of uploaded file with timestamp
-				$ReceiptExt = strtolower(pathinfo($UploadOriginalName, PATHINFO_EXTENSION)); //Grab the file extension of the uploaded file
-				$ReceiptFileName = $ReceiptHash . '.' . $ReceiptExt; //Rename the uploaded file with the expenses index number
-				$ReceiptPath = $ReceiptDir . $ReceiptFileName;
-				move_uploaded_file($UploadTempName, $ReceiptPath); //Move the uploaded file from the temp directory to the receipts directory
-				$ReceiptSQL = "INSERT INTO pcreceipts (counterindex,
-												pccashdetail,
-												hashfile,
-												type,
-												extension,
-												size
-											) VALUES (
-												NULL,
-												'" . $SelectedIndex . "',
-												'" . $ReceiptHash . "',
-												'" . $UploadType . "',
-												'" . $ReceiptExt . "',
-												" . $UploadSize . "
-												)";
-				$ReceiptResult = DB_query($ReceiptSQL);
+				DB_query($ReceiptSQL);
+				if ($OldReceipt and !unlink($ReceiptDir . $OldReceipt['hashfile'] . '.' . $OldReceipt['extension'])) {
+					prnMsg(__('The previous receipt could not be removed. Please contact your system administrator.'), 'warn');
+				}
 			}
 		}
 		prnMsg($Msg, 'success');
-	}
-	if ($InputError != 1) {
 		unset($_POST['SelectedExpense']);
 		unset($_POST['Amount']);
 		unset($_POST['Tag']);
@@ -576,6 +509,7 @@ if (!isset($SelectedTabs)) {
 		echo '</form>';
 	}
 	if (!isset($_GET['delete'])) {
+		$IsEditing = (isset($_GET['edit']) or (isset($_POST['submit']) and isset($SelectedIndex) and $InputError == 1));
 		echo '<form method="post" action="', htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8'), '" enctype="multipart/form-data">';
 		echo '<input type="hidden" name="FormID" value="', $_SESSION['FormID'], '" />';
 		if (isset($_GET['edit'])) {
@@ -597,20 +531,23 @@ if (!isset($SelectedTabs)) {
 			$_POST['Amount'] = -$MyRow['amount'];
 			$_POST['Purpose'] = $MyRow['purpose'];
 			$_POST['Notes'] = $MyRow['notes'];
-			echo '<input type="hidden" name="SelectedTabs" value="', $SelectedTabs, '" />';
-			echo '<input type="hidden" name="SelectedIndex" value="', $SelectedIndex, '" />';
-			echo '<input type="hidden" name="Days" value="', $Days, '" />';
 			$TagSQL = "SELECT tag FROM pctags WHERE pccashdetail='" . $MyRow['counterindex'] . "'";
 			$TagResult = DB_query($TagSQL);
 			while ($TagRow = DB_fetch_array($TagResult)) {
 				$TagArray[] = $TagRow['tag'];
 			}
 		} //end of Get Edit
+		if ($IsEditing) {
+			echo '<input type="hidden" name="SelectedIndex" value="', $SelectedIndex, '" />';
+		}
+		if (isset($_POST['submit']) and $InputError == 1 and isset($_POST['tag']) and is_array($_POST['tag'])) {
+			$TagArray = $_POST['tag'];
+		}
 		if (!isset($_POST['Date'])) {
 			$_POST['Date'] = date($_SESSION['DefaultDateFormat']);
 		}
 		echo '<fieldset>';
-		if (isset($_GET['SelectedIndex'])) {
+		if ($IsEditing) {
 			echo '<legend>', __('Update Expense'), '</legend>';
 		} else {
 			echo '<legend>', __('New Expense'), '</legend>';
@@ -648,7 +585,7 @@ if (!isset($SelectedTabs)) {
 				<label for="Amount">', __('Gross Amount'), ':</label>
 				<input type="text" class="number" name="Amount" size="12" required="required" maxlength="11" value="', $_POST['Amount'], '" />
 			</field>';
-		if (isset($_GET['edit'])) {
+		if ($IsEditing) {
 			$SQL = "SELECT counterindex,
 							pccashdetail,
 							calculationorder,
@@ -747,7 +684,7 @@ if (!isset($SelectedTabs)) {
 		}
 		echo '<field>
 				<label for="Purpose">', __('Business Purpose'), ':</label>
-				<input type="text" name="Purpose" size="50" maxlength="49" required="required" value="', $_POST['Purpose'], '" />s
+				<input type="text" name="Purpose" size="50" maxlength="49" required="required" value="', $_POST['Purpose'], '" />
 			</field>';
 
 		if (!isset($_POST['Notes'])) {
